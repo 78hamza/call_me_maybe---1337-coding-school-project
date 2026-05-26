@@ -1,0 +1,10 @@
+[project]
+name = "call-me-maybe"
+version = "0.1.0"
+description = "function call project demonstration, focusing on the decoding contraints"
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = [
+    "numpy>=2.4.6",
+    "pydantic>=2.13.4",
+]
