@@ -11,4 +11,4 @@ wheels/
 
 # removed before pushing
 src/source_example
-src/llm_sdk
+llm_sdk
