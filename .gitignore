@@ -10,5 +10,5 @@ wheels/
 .venv
 
 # removed before pushing
-src/source_example
+src/src_ex
 llm_sdk
