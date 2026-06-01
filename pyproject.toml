@@ -5,6 +5,6 @@ description = "function call project demonstration, focusing on the decoding con
 readme = "README.md"
 requires-python = ">=3.10"
 dependencies = [
-    "numpy>=2.4.6",
+    "numpy==1.26.4",
     "pydantic>=2.13.4",
 ]
