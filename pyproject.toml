@@ -1,10 +1,16 @@
 [project]
 name = "call-me-maybe"
 version = "0.1.0"
-description = "function call project demonstration, focusing on the decoding contraints"
-readme = "README.md"
+description = "Function calling with constrained decoding for small LLMs"
 requires-python = ">=3.10"
 dependencies = [
-    "numpy==1.26.4",
-    "pydantic>=2.13.4",
+    "numpy>=1.24.0",
+    "pydantic>=2.0.0",
 ]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src"]
