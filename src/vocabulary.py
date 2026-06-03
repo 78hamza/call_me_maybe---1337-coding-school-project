@@ -51,19 +51,28 @@ class Vocabulary:
         with open(vocab_path, 'r', encoding='utf-8') as f:
             raw: dict[str, str] = json.load(f)
 
-        for str_id, token_str in raw.items():
+        for token_str, str_id in raw.items():
             token_id = int(str_id)
             self.id_to_token[token_id] = token_str
             self.token_to_id[token_str] = token_id
 
             # strip a possibel leading space before indexing by first char,
-            # so " {" and "{" both appear under key "{"
+            # so " {" and "{" both appear under key "{".
+            # note that the space in bpe tokenizers are represented with this Ġ
             stripped = token_str.lstrip(" ")
             if stripped:
                 self.prefix_index[stripped[0]].append(token_id)
 
-    def get_ids_starting_with(self):
-        pass
+    def get_ids_starting_with(self, char: str) -> list[int]:
+        """Return all token IDs whose string start *char*.
+
+        Leading spaces are ignord: bot " {" (id 314) and "{" (id 90)
+        are returned when *char* is "{".
+
+        Args:
+            char: A single character
+        """
+        
 
     def get_ids_for_exact_string(self):
         pass
