@@ -66,19 +66,57 @@ class Vocabulary:
     def get_ids_starting_with(self, char: str) -> list[int]:
         """Return all token IDs whose string start *char*.
 
-        Leading spaces are ignord: bot " {" (id 314) and "{" (id 90)
+        Leading spaces are ignord: both " {" (id 314) and "{" (id 90)
         are returned when *char* is "{".
 
         Args:
             char: A single character
         """
-        
+        return list(self.prefix_index.get(char, []))
 
-    def get_ids_for_exact_string(self):
-        pass
+    def get_ids_for_exact_string(self, target: str) -> list[int]:
+        """Return token IDs whose strippped string equals *target* exactly
 
-    def get_ids_with_prefix(self):
-        pass
+        Used to precompute function-name token IDs and JSON key IDs.
 
-    def decode_ids(self):
-        pass
+        Args:
+            target: The exact string to match (without leading space)
+        Returns:
+            List of matching token IDs (usually one element).
+        """
+        result: list[int] = []
+        for token_id, token_str in self.id_to_token.items():
+            if token_str.lstrip("Ġ") == target:
+                result.append(token_id)
+        return result
+
+    def get_ids_with_prefix(self, prefix: str) -> list[int]:
+        """Return token IDs whose stripped string starts with *prefix*.
+
+        Used during multi-token function-name generation: once the name
+        start with "fn_add", only tokens continuing that prefix are valid.
+
+        Args:
+            prefix (str): The string prefix to match.
+
+        Returns:
+            list[int]: List of matching token IDs.
+        """
+        result: list[int] = []
+        for token_id, token_str in self.id_to_token.items():
+            stripped = token_str.lstrip("Ġ")
+            if stripped.startswith(prefix) or prefix.startswith(stripped):
+                result.append(token_id)
+        return result
+
+    def decode_ids(self, token_ids: list[int]) -> str:
+        """Convert a list of token IDs backto a plain string.
+
+        Args:
+            token_ids (list[int]): List of integer token IDs.
+
+        Returns:
+            str: concatenated token strings.
+        """
+        result: str = "".join(self.id_to_token.get(k, "") for k in token_ids)
+        return result.replace("Ġ", " ")

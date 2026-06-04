@@ -59,14 +59,14 @@ class Vocabulary:
         with open(vocab_path, "r", encoding="utf-8") as fh:
             raw: dict[str, str] = json.load(fh)
 
-        for str_id, token_str in raw.items():
+        for token_str, str_id in raw.items():
             token_id = int(str_id)
             self.id_to_token[token_id] = token_str
             self.token_to_id[token_str] = token_id
 
             # Strip a possible leading space before indexing by first char,
             # so " {" and "{" both appear under key "{".
-            stripped = token_str.lstrip(" ")
+            stripped = token_str.lstrip("Ġ")
             if stripped:
                 self.prefix_index[stripped[0]].append(token_id)
 
