@@ -158,9 +158,34 @@ class GenerationState:
                     self.phase = "CLOSE_OUTER"
 
                 else:
-                    pass
-            if '.' in t:
-                self.number_has_dot = True
+                    self.phase = "CLOSE_PARAMS"
+
+            else:
+                if '.' in t:
+                    self.number_has_dot = True
+                self.number_started = True
+
+        elif self.phase == "IN_BOOLEAN_VALUE":
+            self.phase = "AFTER_PARAM_VALUE"
+
+        elif self.phase == "AFTER_PARAM_VALUE":
+            if "," in t:
+                self.param_index += 1
+                self.phase = (
+                    "IN_PARAM_KEY"
+                    if self.param_index < len(self.fn_def.parameters)
+                    else "CLOSE_PARAM"
+                )
+            elif "}" in t:
+                self.phase = "CLOSE_OUTER"
+
+        elif self.phase == "CLOSE_PARAM":
+            if "}" in t:
+                self.phase = "CLOSE_OUTER"
+
+        elif self.phase == "CLOSE_OUTER":
+            if '}' in t:
+                self.phase = "DONE"
 
 
 class ConstrainedDecoder:

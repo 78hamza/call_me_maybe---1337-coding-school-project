@@ -14,7 +14,7 @@ wheels = [
 [[package]]
 name = "call-me-maybe"
 version = "0.1.0"
-source = { virtual = "." }
+source = { editable = "." }
 dependencies = [
     { name = "numpy" },
     { name = "pydantic" },
@@ -22,8 +22,8 @@ dependencies = [
 
 [package.metadata]
 requires-dist = [
-    { name = "numpy", specifier = "==1.26.4" },
-    { name = "pydantic", specifier = ">=2.13.4" },
+    { name = "numpy", specifier = ">=1.24.0" },
+    { name = "pydantic", specifier = ">=2.0.0" },
 ]
 
 [[package]]
