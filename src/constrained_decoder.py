@@ -1,0 +1,167 @@
+"""
+constrained_decoder.py
+
+Forces the LLM to generate 100% valid, schema-compliant JSON by masking
+invalid tokens at every generatoin step.
+
+Two classes work together:
+
+GenerationState
+    A finite-state machine tracking WHERE we are inside the JSON being
+    generated. One mutable attribut: ``phase``. Calling ``advance(token)``
+    moves the machine to the next state (the transition function).
+
+ConstrainedDecoder
+    A STATELESS oracle. Given a GenerationState it returns the list of
+    token IDs that are legal right no, then masks all others to -inf.
+
+The JSON schema we enforce
+Every output folows this exact structure (and nother else)::
+    {
+        "name": "<one of known function names>",
+        "parameters": {
+            "<param_name>": <value of correct type>,
+            ...
+        }
+    }
+why a state machine and not regex?
+JSON is a context-free language (nested objects, recursive structure).
+Regular expressions can only recognize regular language (a strict subset).
+The state machine is is the minimum formalism that can correctly
+track position inside a context-free structure.
+"""
+
+
+import numpy as np
+from numpy.typing import NDArray
+
+
+
+from src.models import FunctionDefinition, FunctionParameter
+from src.vocabulary import Vocabulary
+
+
+class GenerationState:
+    """A finit-state machine tracking position inside the output JSON.
+
+    One instance per function cal to generate.
+    The only mutable state is :att:`phase`. Call :meth:`advance` after each token is chosen.
+
+    Args:
+        fn_def: the :class:`~src.models.FunctionDefinition` whose JSON
+                call we are building.
+    """
+    def __init__(self, fn_def: FunctionDefinition) -> None:
+        self.fn_def: FunctionDefinition = fn_def
+        self.phase: str = "START"
+        self.number_started: bool = False
+        self.number_has_dot: bool = False
+        self.param_index: int = 0
+
+    @property
+    def current_param(self) -> FunctionParameter | None:
+        """The :class:``FunctionParameter``
+        currently being generated, or None."""
+        params: list[FunctionParameter] = self.fn_def.parameters
+        if 0 <= self.param_index < len(params):
+            return params[self.param_index]
+        return None
+
+    def is_done(self):
+        return self.phase == "DONE"
+
+    def advance(self, token_str: str) -> None:
+        """Move the state machine forward after emitting "token_str".
+
+        This is teh transition function delta(state, token)
+
+        Args:
+            token_str (str): The raw token string just emitted (may include a
+                    leading space; we strip it for comparison).
+        """
+        t = token_str.strip()
+        if self.phase == "START":
+            if "{" in t:
+                self.phase = "AFTER_OPEN"
+
+        elif self.phase == "AFTER_OPEN":
+            if "name" in t:
+                self.phase = "AFTER_NAME_KEY"
+
+        elif self.phase == "AFTER_NAME_KEY":
+            if ':' in t:
+                self.phase = "IN_FN_NAME_OPEN_QUOTE"
+
+        elif self.phase == "IN_FN_NAME_OPEN_QUOTE":
+            if '"' in t:
+                self.phase = "IN_FN_NAME"
+
+        elif self.phase == "IN_FN_NAME":
+            self.phase = "IN_FN_NAME_CLOSE_QUOTE"
+
+        elif self.phase == "IN_FN_NAME_CLOSE_QUOTE":
+            if '"' in t:
+                self.phase = "AFTER_FN_NAME"
+
+        elif self.phase == "AFTER_FN_NAME":
+            if ',' in t:
+                self.phase = "EXPECT_PARAMS_KEY"
+
+        elif self.phase == "EXPECT_PARAMS_KEY":
+            if "parameters" in t:
+                self.phase = "AFTER_PARAMS_KEY"
+
+        elif self.phase == "AFTER_PARAMS_KEY":
+            if ':' in t:
+                self.phase = "IN_PARAMS_OBJ"
+
+        elif self.phase == "IN_PARAMS_OBJ":
+            if '{' in t:
+                if not self.fn_def.parameters:
+                    self.phase = "CLOSE_PARAMS"
+                self.phase = "IN_PARAM_KEY"
+
+        elif self.phase == "IN_PARAM_KEY":
+            self.phase = "AFTER_PARAM_KEY"
+
+        elif self.phase == "AFTER_PARAM_KEY":
+            if ':' in t:
+                param = self.current_param
+                if param is None:
+                    self.phase = "CLOSE_PARAMS"
+                elif param.type in ("integer", "number"):
+                    self.phase = "IN_NUMBER_VALUE"
+                    self.number_started = False
+                    self.number_has_dot = False
+
+                elif param.type == "string":
+                    self.phase = "IN_STRING_OPEN_QUOTE"
+
+                elif param.type == "boolean":
+                    self.phase = "IN_BOOLEAN_VALUE"
+
+        elif self.phase == "IN_STRING_OPEN_QUOTE":
+            if '"' in t:
+                self.phase = "IN_STRING_VALUE"
+
+        elif self.phase == "IN_STRING_VALUE":
+            if token_str.strip() == '"':
+                self.phase = "AFTER_PARAM_VALUE"
+
+        elif self.phase == "IN_NUMBER_VALUE":
+            if ',' in t or '}' in t:
+                self.param_index += 1
+                if ',' in t and self.param_index < len(self.fn_def.parameters):
+                    self.phase = "IN_PARAM_KEY"
+
+                elif '}' in t:
+                    self.phase = "CLOSE_OUTER"
+
+                else:
+                    pass
+            if '.' in t:
+                self.number_has_dot = True
+
+
+class ConstrainedDecoder:
+    pass
