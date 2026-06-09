@@ -189,4 +189,68 @@ class GenerationState:
 
 
 class ConstrainedDecoder:
-    pass
+    """Stateless oracel: given a state, returns valid tken IDs and mask logits.
+
+    One instance per funciton call (it caches precomputed token-ID set derived
+    from *fn_def*, avoiding rescans of the 150k vocabulary)
+
+    Args:
+        vocab: A loaded :calss:`~src.vocabulary.Vocabulary`.
+        fn_def: The :class`~src.models.FunctionDefinition`
+    """
+    def __init__(self, vocab: Vocabulary, fn_def: FunctionDefinition) -> None:
+        """Precompute all token IDs needed during generation.
+
+        Args:
+            vocab: loaded vocabulary.
+            fn_def: The function schema to enforce.
+        """
+        self.vocab: Vocabulary = vocab
+        self.fn_def: FunctionDefinition = fn_def
+
+        # Structural JSON tokens
+        self._ids_open_brace = vocab.get_ids_starting_with("{")
+        self._ids_close_brace = vocab.get_ids_starting_with('}')
+        self._ids_quote = vocab.get_ids_starting_with('"')
+        self._ids_comma = vocab.get_ids_starting_with(",")
+        self._ids_colon = vocab.get_ids_starting_with(":")
+
+        # JSON key literals
+        self._ids_name_key = vocab.get_ids_starting_with("name")
+        self._ids_parameters_key = vocab.get_ids_starting_with("parameters")
+
+        # Function name value
+        self._ids_fn_name = vocab.get_ids_starting_with(fn_def.name)
+
+        # Per paramter key literals
+        self._ids_param_key: dict[str, list[int]] = {
+            p.name: self._key_ids(p.name) for p in self.fn_def.parameters
+        }
+
+        # Number tokens
+        self._ids_digits: list[int] = []
+        for char in "0123456789":
+            self._ids_digits.extend(self.vocab.get_ids_starting_with(char))
+
+        # bolean tokens
+        self._ids_true = self.vocab.get_ids_starting_with("true")
+        self._ids_false = self.vocab.get_ids_starting_with("false")
+
+    def _key_ids(self, key: str) -> list[int]:
+        """Token Ids whose stripped string matches the quoted JSON key.
+
+        Args:
+            key: the key name, without quotes.
+
+        Returns:
+            List of matching token IDs.
+        """
+        result: list[int] = []
+        target = f'"{key}"'
+        for tid, tok in self.vocab.id_to_token.items():
+            stripped = tok.strip()
+            if stripped == target or stripped == key:
+                result.append(tid)
+        if not result and key:
+            return self.vocab.get_ids_starting_with(key[0])
+        return result
