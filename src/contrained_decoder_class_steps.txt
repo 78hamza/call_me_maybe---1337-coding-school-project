@@ -1,0 +1,69 @@
+ok now here we have to follow these steps for teh contrained decoder class:
+
+-----------
+
+first why we do need this class:
+ok to understand it we have to see this scenario of class use case:
+
+
+Generator:  "I'm at this state. What tokens am I allowed to emit next?"
+            → calls decoder.get_valid_token_ids(state)
+
+Decoder:    looks at state.phase (= IN_NUMBER_VALUE)
+            → "digits, maybe a dot, maybe a minus, plus comma and close-brace"
+            → returns [list of those token IDs]
+
+Generator:  "The model gave me 151,936 raw logits. Kill the illegal ones."
+            → calls decoder.mask_logits(logits, valid_ids)
+
+Decoder:    → returns the same array but every illegal position is -inf
+
+Generator:  argmax(masked) → picks the best LEGAL token
+
+
+
+------------------------------------------
+
+now let's see the constructer that precompute the tokens ids
+
+ok now what we need to be pre_computed, we should actually look at the function FunctionDefinition
+schema required:
+
+{
+    "name": "fn_add_numbers",
+    "description": "Add two numbers together and return their sum.",
+    "parameters": {
+        "a": {
+        "type": "number"
+        },
+        "b": {
+        "type": "number"
+        }
+    },
+    "returns": {
+        "type": "number"
+        }
+}
+
+- open braces: {
+- comma
+- two points :
+- close brace }
+- name
+- parameters
+
+--> now for the number tokens:
+for the number we work with decimal digits so we have this "0123456789"
+
+now we loop on that and we prepare a list of token-ID for each digits
+
+
+------------------------------
+
+now we have this method get_valid_token_ids
+
+ok what is this function actually doing.
+
+The base strategy we have to guarantee that the output is 100 % json format with required field, 
+it is when we use the phases for each step, now here we already have the GenerationState class
+what we do now is walking through these stats and return the corresponding ids for each state

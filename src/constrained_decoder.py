@@ -217,7 +217,7 @@ class ConstrainedDecoder:
 
         # JSON key literals
         self._ids_name_key = vocab.get_ids_starting_with("name")
-        self._ids_parameters_key = vocab.get_ids_starting_with("parameters")
+        self._ids_params_key = vocab.get_ids_starting_with("parameters")
 
         # Function name value
         self._ids_fn_name = vocab.get_ids_starting_with(fn_def.name)
@@ -254,3 +254,54 @@ class ConstrainedDecoder:
         if not result and key:
             return self.vocab.get_ids_starting_with(key[0])
         return result
+
+    def get_valid_token_ids(self, state: GenerationState) -> list[int]:
+        """Return the token IDs that are legal in the current state.
+
+        Called before token selection at every generation step.
+
+        Args:
+            state: current :class:`GenerationState`
+
+        Returns:
+            list of allowed token IDs.
+        """
+        state = state.phase
+        if state == "START":
+            return list(self._ids_open_brace)
+
+        elif state == "AFTER_OPEN":
+            return list(self._ids_fn_name) or list(self._ids_quote)
+
+        elif state == "AFTER_NAME_KEY":
+            return list(self._ids_colon)
+
+        elif state == "IN_FN_NAME_OPEN_QUOTE":
+            return list(self._ids_quote)
+
+        elif state == "IN_FN_NAME":
+            return list(self._ids_fn_name)
+
+        elif state == "IN_FN_NAME_CLOSE_QUOTE":
+            return list(self._ids_quote)
+
+        elif state == "AFTER_FN_NAME":
+            return list(self._ids_comma)
+
+        elif state == "EXPECT_PARAMS_KEY":
+            return list(self._ids_params_key)
+
+        elif state == "AFTER_PARAMS_KEY":
+            return list(self._ids_colon)
+
+        elif state == "IN_PARAMS_OBJ":
+            return list(self._ids_open_brace)
+
+        elif state == "CLOSE_PARAMS":
+            return list(self._ids_close_brace)
+
+        elif state == "IN_PARAM_KEY":
+            return list(self._ids_param_key)
+
+        elif state == "AFTER_PARAM_KEY":
+            return list(self._ids_colon)
