@@ -232,6 +232,10 @@ class ConstrainedDecoder:
         for char in "0123456789":
             self._ids_digits.extend(self.vocab.get_ids_starting_with(char))
 
+        # dot and minus sign
+        self._ids_dot = self.vocab.get_ids_starting_with(".")
+        self._ids_dot = self.vocab.get_ids_starting_with("-")
+
         # bolean tokens
         self._ids_true = self.vocab.get_ids_starting_with("true")
         self._ids_false = self.vocab.get_ids_starting_with("false")
@@ -270,38 +274,51 @@ class ConstrainedDecoder:
         if state == "START":
             return list(self._ids_open_brace)
 
-        elif state == "AFTER_OPEN":
+        if state == "AFTER_OPEN":
             return list(self._ids_fn_name) or list(self._ids_quote)
 
-        elif state == "AFTER_NAME_KEY":
+        if state == "AFTER_NAME_KEY":
             return list(self._ids_colon)
 
-        elif state == "IN_FN_NAME_OPEN_QUOTE":
+        if state == "IN_FN_NAME_OPEN_QUOTE":
             return list(self._ids_quote)
 
-        elif state == "IN_FN_NAME":
-            return list(self._ids_fn_name)
+        if state == "IN_FN_NAME":
+            return list(self._ids_fn_name) or list(self.vocab.id_to_token)
 
-        elif state == "IN_FN_NAME_CLOSE_QUOTE":
+        if state == "IN_FN_NAME_CLOSE_QUOTE":
             return list(self._ids_quote)
 
-        elif state == "AFTER_FN_NAME":
+        if state == "AFTER_FN_NAME":
             return list(self._ids_comma)
 
-        elif state == "EXPECT_PARAMS_KEY":
-            return list(self._ids_params_key)
+        if state == "EXPECT_PARAMS_KEY":
+            return list(self._ids_params_key) or list(self._ids_quote)
 
-        elif state == "AFTER_PARAMS_KEY":
+        if state == "AFTER_PARAMS_KEY":
             return list(self._ids_colon)
 
-        elif state == "IN_PARAMS_OBJ":
+        if state == "IN_PARAMS_OBJ":
             return list(self._ids_open_brace)
 
-        elif state == "CLOSE_PARAMS":
-            return list(self._ids_close_brace)
+        if state == "IN_PARAM_KEY":
+            param = state.current_param
+            if param and param.name in self._ids_param_key:
+                # here we check the param because it can be None.
+                ids = self._ids_param_key[param.name]
+                return list(ids) if ids else list(self._ids_quote)
+            return list(self._ids_quote)
 
-        elif state == "IN_PARAM_KEY":
-            return list(self._ids_param_key)
-
-        elif state == "AFTER_PARAM_KEY":
+        if state == "AFTER_PARAM_KEY":
             return list(self._ids_colon)
+
+        if state == "IN_STRING_OPEN_QUOTE":
+            return (self._ids_quote)
+
+        if state == "IN_STRING_VALUE":
+            # here any token is valid
+            return list(self.vocab.id_to_token)
+
+        if state == "IN_NUMBER_VALUE":
+            valid: list[int] = list(self._ids_digits)
+            pass

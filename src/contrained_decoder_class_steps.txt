@@ -29,20 +29,16 @@ now let's see the constructer that precompute the tokens ids
 ok now what we need to be pre_computed, we should actually look at the function FunctionDefinition
 schema required:
 
+
 {
+    "prompt": "What is the sum of 2 and 3?",
     "name": "fn_add_numbers",
-    "description": "Add two numbers together and return their sum.",
-    "parameters": {
-        "a": {
-        "type": "number"
-        },
-        "b": {
-        "type": "number"
-        }
+    "parameters": {"a": 2.0, "b": 3.0}
     },
-    "returns": {
-        "type": "number"
-        }
+    {
+    "prompt": "Reverse the string 'hello'",
+    "name": "fn_reverse_string",
+    "parameters": {"s": "hello"}
 }
 
 - open braces: {
@@ -67,3 +63,12 @@ ok what is this function actually doing.
 The base strategy we have to guarantee that the output is 100 % json format with required field, 
 it is when we use the phases for each step, now here we already have the GenerationState class
 what we do now is walking through these stats and return the corresponding ids for each state
+
+
+now i am in the phase where i have to return the valid token-ids for digits
+
+we already knows that number have a minus sign at the first and a dot (just one dot)
+
+so what we have to chck after getting teh ids we need for digits
+which is in list format, we have to extend into this list a ilst of of token ids
+for dots and minus signs
