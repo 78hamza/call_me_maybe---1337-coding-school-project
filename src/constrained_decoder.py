@@ -36,7 +36,6 @@ import numpy as np
 from numpy.typing import NDArray
 
 
-
 from src.models import FunctionDefinition, FunctionParameter
 from src.vocabulary import Vocabulary
 
@@ -45,7 +44,8 @@ class GenerationState:
     """A finit-state machine tracking position inside the output JSON.
 
     One instance per function cal to generate.
-    The only mutable state is :att:`phase`. Call :meth:`advance` after each token is chosen.
+    The only mutable state is :att:`phase`. Call :meth:`advance` after each
+    token is chosen.
 
     Args:
         fn_def: the :class:`~src.models.FunctionDefinition` whose JSON
@@ -270,38 +270,38 @@ class ConstrainedDecoder:
         Returns:
             list of allowed token IDs.
         """
-        state = state.phase
-        if state == "START":
+        phase = state.phase
+        if phase == "START":
             return list(self._ids_open_brace)
 
-        if state == "AFTER_OPEN":
+        if phase == "AFTER_OPEN":
             return list(self._ids_fn_name) or list(self._ids_quote)
 
-        if state == "AFTER_NAME_KEY":
+        if phase == "AFTER_NAME_KEY":
             return list(self._ids_colon)
 
-        if state == "IN_FN_NAME_OPEN_QUOTE":
+        if phase == "IN_FN_NAME_OPEN_QUOTE":
             return list(self._ids_quote)
 
-        if state == "IN_FN_NAME":
+        if phase == "IN_FN_NAME":
             return list(self._ids_fn_name) or list(self.vocab.id_to_token)
 
-        if state == "IN_FN_NAME_CLOSE_QUOTE":
+        if phase == "IN_FN_NAME_CLOSE_QUOTE":
             return list(self._ids_quote)
 
-        if state == "AFTER_FN_NAME":
+        if phase == "AFTER_FN_NAME":
             return list(self._ids_comma)
 
-        if state == "EXPECT_PARAMS_KEY":
+        if phase == "EXPECT_PARAMS_KEY":
             return list(self._ids_params_key) or list(self._ids_quote)
 
-        if state == "AFTER_PARAMS_KEY":
+        if phase == "AFTER_PARAMS_KEY":
             return list(self._ids_colon)
 
-        if state == "IN_PARAMS_OBJ":
+        if phase == "IN_PARAMS_OBJ":
             return list(self._ids_open_brace)
 
-        if state == "IN_PARAM_KEY":
+        if phase == "IN_PARAM_KEY":
             param = state.current_param
             if param and param.name in self._ids_param_key:
                 # here we check the param because it can be None.
@@ -309,17 +309,17 @@ class ConstrainedDecoder:
                 return list(ids) if ids else list(self._ids_quote)
             return list(self._ids_quote)
 
-        if state == "AFTER_PARAM_KEY":
+        if phase == "AFTER_PARAM_KEY":
             return list(self._ids_colon)
 
-        if state == "IN_STRING_OPEN_QUOTE":
+        if phase == "IN_STRING_OPEN_QUOTE":
             return (self._ids_quote)
 
-        if state == "IN_STRING_VALUE":
+        if phase == "IN_STRING_VALUE":
             # here any token is valid
             return list(self.vocab.id_to_token)
 
-        if state == "IN_NUMBER_VALUE":
+        if phase == "IN_NUMBER_VALUE":
             valid: list[int] = list(self._ids_digits)
             if not state.number_has_dot:
                 valid.extend(self._ids_dot)
@@ -329,20 +329,28 @@ class ConstrainedDecoder:
             valid.extend(self._ids_close_brace)
             return list(set(valid))
 
-        if state == "IN_BOOLEAN_VALUE":
+        if phase == "IN_BOOLEAN_VALUE":
             return list(self._ids_true) + list(self._ids_false)
 
-        if state == "AFTER_PARAM_VALUE":
+        if phase == "AFTER_PARAM_VALUE":
             return list(self._ids_comma) + list(self._ids_close_brace)
 
-        if state == "CLOSE_PARAMS":
+        if phase == "CLOSE_PARAMS":
             return list(self._ids_close_brace)
 
-        if state == "CLOSE_OUTER":
+        if phase == "CLOSE_OUTER":
             return list(self._ids_close_brace)
 
         return []
 
     def mask_logits(
-            
-    )
+        self,
+        logits: NDArray[np.float32],
+        valid_token_ids: list[int],
+    ):
+        masked = np.full_like(logits, fill_value=-np.inf)
+        valid = np.array(valid_token_ids, dtype=np.int64)
+        valid = valid[valid < len(masked)]
+        if len(valid) > 0:
+            masked[valid] = logits[valid]
+        return masked
