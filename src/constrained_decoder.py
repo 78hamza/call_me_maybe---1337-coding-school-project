@@ -234,7 +234,7 @@ class ConstrainedDecoder:
 
         # dot and minus sign
         self._ids_dot = self.vocab.get_ids_starting_with(".")
-        self._ids_dot = self.vocab.get_ids_starting_with("-")
+        self._ids_minus = self.vocab.get_ids_starting_with("-")
 
         # bolean tokens
         self._ids_true = self.vocab.get_ids_starting_with("true")
@@ -321,4 +321,28 @@ class ConstrainedDecoder:
 
         if state == "IN_NUMBER_VALUE":
             valid: list[int] = list(self._ids_digits)
-            pass
+            if not state.number_has_dot:
+                valid.extend(self._ids_dot)
+            if not state.number_started:
+                valid.extend(self._ids_minus)
+            valid.extend(self._ids_comma)
+            valid.extend(self._ids_close_brace)
+            return list(set(valid))
+
+        if state == "IN_BOOLEAN_VALUE":
+            return list(self._ids_true) + list(self._ids_false)
+
+        if state == "AFTER_PARAM_VALUE":
+            return list(self._ids_comma) + list(self._ids_close_brace)
+
+        if state == "CLOSE_PARAMS":
+            return list(self._ids_close_brace)
+
+        if state == "CLOSE_OUTER":
+            return list(self._ids_close_brace)
+
+        return []
+
+    def mask_logits(
+            
+    )
