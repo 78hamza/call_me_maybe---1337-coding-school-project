@@ -57,6 +57,7 @@ class GenerationState:
         self.number_started: bool = False
         self.number_has_dot: bool = False
         self.param_index: int = 0
+        self.generated_text: str = ""
 
     @property
     def current_param(self) -> FunctionParameter | None:
@@ -79,6 +80,7 @@ class GenerationState:
             token_str (str): The raw token string just emitted (may include a
                     leading space; we strip it for comparison).
         """
+        self.generated_text += token_str
         t = token_str.strip()
         if self.phase == "START":
             if "{" in t:

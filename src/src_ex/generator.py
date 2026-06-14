@@ -12,21 +12,16 @@ Phase A -- Function selection (1 forward pass)
 
 Phase B -- Argument extraction (N forward passes)
     Build a prompt describing the function schema. Run the autoregressive
-    loop:
-        while not state.is_done():
-            logits = llm(full_ids)
-            valid  = decoder.get_valid_token_ids(state)
-            masked = decoder.mask_logits(logits, valid)
-            token  = argmax(masked)
-            state.advance(token_str)
-    The accumulated state.generated_text is valid JSON by construction.
+    loop until the state machine reaches DONE. The accumulated
+    ``state.generated_text`` is valid JSON by construction.
 
-About the torch import
------------------------
-The subject forbids pytorch as an ML framework. We use ``torch`` for
-exactly one purpose: wrapping a plain Python list into the ``Tensor``
-that ``llm.get_logits_from_input_ids`` requires. No model loading, no
-training, no autograd.
+SDK contract (verified against the real llm_sdk source)
+-------------------------------------------------------
+- ``encode(text)`` returns a torch.Tensor of shape (1, N). We convert it
+  to a plain ``list[int]`` with ``[0].tolist()`` immediately.
+- ``get_logits_from_input_ids(list[int])`` returns a plain ``list[float]``
+  already sliced to the last position (the next-token distribution).
+  No torch is needed in this module; the SDK does the tensor work.
 """
 
 import json
@@ -43,7 +38,7 @@ from src.vocabulary import Vocabulary
 logger = logging.getLogger(__name__)
 
 # Compiled regex used ONLY as a fallback in _regex_fallback when
-# json.loads fails. Never used during the generation loop itself.
+# json.loads fails. Never used during the constrained decoding loop.
 _RE_NUMBER = re.compile(r"-?\d+\.?\d*")
 
 
@@ -125,8 +120,28 @@ class FunctionCallGenerator:
         self.functions = functions
         self.max_new_tokens = max_new_tokens
 
+    def _encode(self, text: str) -> list[int]:
+        """Encode *text* to a plain list of token IDs.
+
+        The real SDK's ``encode`` returns a torch.Tensor of shape (1, N);
+        we peel the batch dimension and convert to a plain Python list so
+        the rest of this module never touches torch.
+
+        Args:
+            text: The text to tokenise.
+
+        Returns:
+            A plain ``list[int]`` of token IDs.
+        """
+        ids = self.llm.encode(text)
+        # encode -> Tensor(1, N); [0] peels the batch, tolist() -> list[int]
+        return list(ids[0].tolist())
+
     def _next_token_logits(self, input_ids: list[int]) -> np.ndarray:
-        """Run one LLM forward pass and return the last-position logits.
+        """Run one LLM forward pass and return the next-token logits.
+
+        The real SDK already returns a plain ``list[float]`` sliced to the
+        last position, so we only convert it to a numpy array for masking.
 
         Args:
             input_ids: The full token sequence so far.
@@ -134,11 +149,8 @@ class FunctionCallGenerator:
         Returns:
             1-D float32 numpy array of shape ``(vocab_size,)``.
         """
-        import torch  # only to satisfy the SDK's Tensor type
-
-        tensor_ids = torch.tensor([input_ids])
-        logits_tensor = self.llm.get_logits_from_input_ids(tensor_ids)
-        return logits_tensor[0, -1, :].detach().cpu().numpy().astype(np.float32)
+        logits_list = self.llm.get_logits_from_input_ids(input_ids)
+        return np.array(logits_list, dtype=np.float32)
 
     def select_function(self, user_prompt: str) -> FunctionDefinition:
         """Use one LLM forward pass to pick the best matching function.
@@ -153,7 +165,7 @@ class FunctionCallGenerator:
             The chosen :class:`FunctionDefinition`.
         """
         prompt_text = build_selection_prompt(user_prompt, self.functions)
-        input_ids = self.llm.encode(prompt_text)
+        input_ids = self._encode(prompt_text)
 
         fn_name_ids: dict[str, list[int]] = {}
         all_valid: list[int] = []
@@ -210,7 +222,7 @@ class FunctionCallGenerator:
             ``{"name":"fn_add_numbers","parameters":{"a":40.0,"b":2.0}}``.
         """
         prompt_text = build_extraction_prompt(user_prompt, fn_def)
-        input_ids = self.llm.encode(prompt_text)
+        input_ids = self._encode(prompt_text)
 
         decoder = ConstrainedDecoder(self.vocab, fn_def)
         state = GenerationState(fn_def)
@@ -255,7 +267,9 @@ class FunctionCallGenerator:
         logger.info("Prompt %r -> %s", user_prompt, fn_def.name)
         json_str = self.generate_json(user_prompt, fn_def)
         parameters = self._parse_parameters(json_str, fn_def)
-        return FunctionCall(prompt=user_prompt, name=fn_def.name, parameters=parameters)
+        return FunctionCall(
+            prompt=user_prompt, name=fn_def.name, parameters=parameters
+        )
 
     def _parse_parameters(
         self,
@@ -313,7 +327,9 @@ class FunctionCallGenerator:
                 if m:
                     result[param.name] = m.group(1)
             elif param.type == "boolean":
-                m = re.search(rf'"{name}"\s*:\s*(true|false)', text, re.IGNORECASE)
+                m = re.search(
+                    rf'"{name}"\s*:\s*(true|false)', text, re.IGNORECASE
+                )
                 if m:
                     result[param.name] = m.group(1)
             else:
