@@ -157,7 +157,7 @@ class FunctionCallGenerator:
             all_valid.extend(ids)
 
         if not all_valid:
-            logging.warning(
+            logger.warning(
                 "No function-name tokens found; using first function"
                 )
             return self.functions[0]
@@ -177,12 +177,10 @@ class FunctionCallGenerator:
             if fn.name == chosen_str or fn.name.startswith(chosen_str):
                 logger.debug("Selected: %s (token_id=%d)", chosen_str, chosen_id)
                 return fn
-        
-        
-
 
 
 if __name__ == "__main__":
+    logging.basicConfig(level=logging.DEBUG)
     llm = Small_LLM_Model()
     vocab_path = llm.get_path_to_vocab_file()
     vocab = Vocabulary(vocab_path)
