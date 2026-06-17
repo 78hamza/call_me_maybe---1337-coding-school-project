@@ -24,6 +24,7 @@ already sliced to the last position (the next-token distribution)
 
 import json
 import re
+import logging
 from typing import Any
 
 from get_functions_as_list import load_function
@@ -33,6 +34,9 @@ import numpy as np
 from llm_sdk import Small_LLM_Model
 from models import FunctionDefinition
 from vocabulary import Vocabulary
+
+
+logger = logging.getLogger(__name__)
 
 
 def build_selection_prompt(
@@ -143,22 +147,39 @@ class FunctionCallGenerator:
 
         prompt_text: str = build_selection_prompt(user_prompt, self.functions)
         input_ids = self._encode(prompt_text)
-        valid_ids = []
         fn_name_ids: dict[str, list[int]] = {}
+        all_valid: list[int] = []
         for fn in self.functions:
             ids = self.vocab.get_ids_for_exact_string(fn.name)
             if not ids:
                 ids = self.vocab.get_ids_with_prefix(fn.name[:4])
             fn_name_ids[fn.name] = ids
-            valid_ids.extend(ids)
+            all_valid.extend(ids)
+
+        if not all_valid:
+            logging.warning(
+                "No function-name tokens found; using first function"
+                )
+            return self.functions[0]
 
         logits = self._next_token_logits(input_ids)
         vocab_size = len(logits)
+        valid_ids = [tid for tid in all_valid if tid < vocab_size]
+
         masked = np.full(vocab_size, -np.inf, dtype=np.float32)
         masked[valid_ids] = logits[valid_ids]
+
         chosen_id = int(np.argmax(masked))
-        chosen_str = self.vocab.id_to_token.get(chosen_id)
-        print(chosen_id, chosen_str)
+        chosen_str = self.vocab.id_to_token.get(chosen_id, "").strip('Ġ')
+
+        # debug log
+        for fn in self.functions:
+            if fn.name == chosen_str or fn.name.startswith(chosen_str):
+                logger.debug("Selected: %s (token_id=%d)", chosen_str, chosen_id)
+                return fn
+        
+        
+
 
 
 if __name__ == "__main__":
