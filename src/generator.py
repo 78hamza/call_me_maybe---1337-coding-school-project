@@ -26,8 +26,13 @@ import json
 import re
 from typing import Any
 
+from get_functions_as_list import load_function
+import numpy as np
 
+
+from llm_sdk.llm_sdk import Small_LLM_Model
 from models import FunctionDefinition
+from vocabulary import Vocabulary
 
 
 def build_selection_prompt(
@@ -50,7 +55,7 @@ def build_selection_prompt(
         "Given a user request, output only the name of the best matching "
         "function from this list:\n\n"
         f"{fn_list}\n\n"
-        f"user request: {user_prompt}"
+        f"user request: {user_prompt}\n\n"
         "Function name: "
     )
 
@@ -81,4 +86,87 @@ def build_extraction_prompt(
 
 
 class FunctionCallGenerator:
-    pass
+    def __init__(
+            self,
+            llm: Small_LLM_Model,
+            vocab: Vocabulary,
+            functions: list[FunctionDefinition],
+            max_new_tokens: int = 256
+    ) -> None:
+        self.llm: Small_LLM_Model = llm
+        self.vocab: Vocabulary = Vocabulary
+        self.functions = functions
+        self.max_new_tokens: int = max_new_tokens
+
+    def _encode(self, text: str) -> list[int]:
+        """Encode *text* to a plain list of token ids.
+
+        The real SDK's `encode` takes a text (string) and return a torch.Tensor
+        of shape (1, N), what we do is transform it into a plain list of ints.
+
+        Args:
+            text: The text to tokenise.
+
+        Returns:
+            A plain ``list`` of token IDs.
+        """
+        input_ids = self.llm.encode(text)
+        return list(input_ids[0].tolist())
+
+    def _next_token_logits(self, input_ids: list[int]) -> np.NDarray:
+        """Run one LLM forward pass and return the next-token logits.
+
+        The SDK is already returns a list[float] sliced to the last position
+        what we do is simply wrap this result in numpy array.
+
+        Args:
+            input_ids: list[int] of token Ids.
+
+        Returns:
+            1-D float32 numpy array object of shape (vocab_size,)
+        """
+        logits = self.llm.get_logits_from_input_ids(input_ids)
+        return np.array(logits, dtype=np.float32)
+
+    def select_function(self, user_prompt: str) -> FunctionDefinition:
+        """Use one LLM forward pass to pick the best matching function.
+
+        The logits are constrained to only function-name token IDs:
+        argmax over those positions gives the model's choice.
+
+        Args:
+            user_prompt: The original user request.
+
+        Returns:
+            The chosen :class:`FunctionDefinition`
+        """
+
+        prompt_text: str = build_selection_prompt(user_prompt)
+        input_ids = self._encode(prompt_text)
+        valid_ids = []
+        fn_name_ids: dict[str, list[int]] = {}
+        for fn in self.functions:
+            ids = self.vocab.get_ids_for_exact_string(fn.name)
+            if not ids:
+                ids = self.vocab.get_ids_with_prefix(fn.name[:4])
+            fn_name_ids[fn.name] = ids
+            valid_ids.extend(ids)
+
+        logits = self._next_token_logits(input_ids)
+        vocab_size = len(logits)
+        masked = np.full(vocab_size, -np.inf, dtype=np.float32)
+        masked[valid_ids] = logits[valid_ids]
+        chosen_id = int(np.argmax(masked))
+        chosen_str = self.vocab.id_to_token.get(chosen_id)
+        print(chosen_id, chosen_str)
+
+
+if __name__ == "__main__":
+    llm = Small_LLM_Model()
+    vocab_path = llm.get_path_to_vocab_file()
+    vocab = Vocabulary(vocab_path)
+    file_func = '/Users/hbouzian/cursus_coding/call_me_maybe/src/data/input/functions_definition.json'
+    functions = load_function(file_func)
+    func_gene = FunctionCallGenerator(llm, vocab, functions)
+    
+
