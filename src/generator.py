@@ -30,14 +30,14 @@ from get_functions_as_list import load_function
 import numpy as np
 
 
-from llm_sdk.llm_sdk import Small_LLM_Model
+from llm_sdk import Small_LLM_Model
 from models import FunctionDefinition
 from vocabulary import Vocabulary
 
 
 def build_selection_prompt(
         user_prompt: str,
-        functions: FunctionDefinition
+        functions: list[FunctionDefinition]
         ) -> str:
     """Build the prompt used to select which function matches teh request.
 
@@ -94,7 +94,7 @@ class FunctionCallGenerator:
             max_new_tokens: int = 256
     ) -> None:
         self.llm: Small_LLM_Model = llm
-        self.vocab: Vocabulary = Vocabulary
+        self.vocab: Vocabulary = vocab
         self.functions = functions
         self.max_new_tokens: int = max_new_tokens
 
@@ -113,7 +113,7 @@ class FunctionCallGenerator:
         input_ids = self.llm.encode(text)
         return list(input_ids[0].tolist())
 
-    def _next_token_logits(self, input_ids: list[int]) -> np.NDarray:
+    def _next_token_logits(self, input_ids: list[int]) -> np.ndarray:
         """Run one LLM forward pass and return the next-token logits.
 
         The SDK is already returns a list[float] sliced to the last position
@@ -141,7 +141,7 @@ class FunctionCallGenerator:
             The chosen :class:`FunctionDefinition`
         """
 
-        prompt_text: str = build_selection_prompt(user_prompt)
+        prompt_text: str = build_selection_prompt(user_prompt, self.functions)
         input_ids = self._encode(prompt_text)
         valid_ids = []
         fn_name_ids: dict[str, list[int]] = {}
@@ -165,8 +165,8 @@ if __name__ == "__main__":
     llm = Small_LLM_Model()
     vocab_path = llm.get_path_to_vocab_file()
     vocab = Vocabulary(vocab_path)
-    file_func = '/Users/hbouzian/cursus_coding/call_me_maybe/src/data/input/functions_definition.json'
+    file_func = '/home/hamzabouzian/dev/1337/42_projects/call_me_maybe/src/data/input/functions_definition.json'
     functions = load_function(file_func)
     func_gene = FunctionCallGenerator(llm, vocab, functions)
-    
-
+    user_prompt = "What is the sum of 2 and 3?"
+    func_gene.select_function(user_prompt)

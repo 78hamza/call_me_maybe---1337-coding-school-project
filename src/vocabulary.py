@@ -39,7 +39,7 @@ class Vocabulary:
     def __init__(self, vocab_path: str) -> None:
         self.id_to_token: dict[int, str] = {}
         self.token_to_id: dict[str, int] = {}
-        self.prefix_index: dict[str, list[int]] = defaultdict()
+        self.prefix_index: dict[str, list[int]] = defaultdict(list)
         self._load(vocab_path)
 
     def _load(self, vocab_path: str):
@@ -59,7 +59,7 @@ class Vocabulary:
             # strip a possibel leading space before indexing by first char,
             # so " {" and "{" both appear under key "{".
             # note that the space in bpe tokenizers are represented with this Ġ
-            stripped = token_str.lstrip(" ")
+            stripped = token_str.lstrip("Ġ")
             if stripped:
                 self.prefix_index[stripped[0]].append(token_id)
 
