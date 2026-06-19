@@ -31,9 +31,10 @@ from get_functions_as_list import load_function
 import numpy as np
 
 
-from llm_sdk import Small_LLM_Model
+from llm_sdk.llm_sdk import Small_LLM_Model
 from models import FunctionDefinition
 from vocabulary import Vocabulary
+from constrained_decoder import GenerationState, ConstrainedDecoder
 
 
 logger = logging.getLogger(__name__)
@@ -188,9 +189,50 @@ class FunctionCallGenerator:
                     candidates[0].name, user_prompt)
         return res
 
+    def generate_json(
+            self,
+            user_prompt: str,
+            fn_def: FunctionDefinition
+    ) -> str:
+        """Generate the full JSON call string using contrained decoding.
+
+        Args:
+            user_prompt: str The original user request.
+            fn_def: :class:`FunctionDefinition` the selected
+            function definition
+
+        Returns:
+            A JSON string
+        """
+
+        prompt_text = build_extraction_prompt(user_prompt, fn_def)
+        input_ids = self._encode(prompt_text)
+
+        decoder = ConstrainedDecoder(self.vocab, fn_def)
+        state = GenerationState(fn_def)
+
+        generated_ids = []
+        for _ in range(self.max_new_tokens):
+            logits = self._next_token_logits(input_ids + generated_ids)
+            valid = decoder.get_valid_token_ids(state)
+            masked = decoder.mask_logits(logits, valid)
+            if not masked:
+                logger.debug("loop breaked, masked is not!")
+                break
+            ids = int(np.argmax(masked))
+            generated_ids.append(ids)
+            token_str = self.vocab.id_to_token.get(ids)
+            state.advance(token_str)
+            if state.is_done():
+                logger.info("The state is Done, generation json is completed.")
+        return state.generated_text
+
 
 if __name__ == "__main__":
     # logging.basicConfig(level=logging.DEBUG)
+
+    # here we testing the selection function
+
     llm = Small_LLM_Model()
     vocab_path = llm.get_path_to_vocab_file()
     vocab = Vocabulary(vocab_path)
@@ -199,4 +241,7 @@ if __name__ == "__main__":
     func_gene = FunctionCallGenerator(llm, vocab, functions)
     user_prompt = "Reverse the string 'hello'"
     fn_def: FunctionDefinition = func_gene.select_function_loop(user_prompt)
-    print(fn_def.name, fn_def.description)
+
+    # let's test now the json generation:
+    json_generated: str = func_gene.generate_json(user_prompt, fn_def)
+    print(json_generated)

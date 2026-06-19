@@ -1,0 +1,58 @@
+ok now we have the generation state which tell us where we are it is like a cursur
+we have constrained decoder which is a rull-back, and we do know the function to work with
+so what we need to do is actually loops overs states, until we reach the DONE state
+this is the stop, so what our function will needs:
+- the user request
+- the function definitino selected
+
+and what we produces, we produce a str as a json when we dump it.
+
+___________________________________________________________________________________________________
+
+we can start by 
+- setting up the state, and build the extraction prompt.
+
+now firstly we have to know that we making forward pass into the llm right.
+we have logits, so we deal with these logits, ok let's structure how we can start.
+
+we set the state, hte prompt_text, input_ids, generated_ids: list[int] but why a list
+when we are going through the states, we append the corresponding ids into this list
+then we simply decode it, so now the decoder of the rule-back.
+
+
+___________________________________________________________________________________________________
+
+
+ok now before we start coding let's answer these questions:
+
+1. yes actually the builded prompt plus teh generated ids (we encode the builded prompt and we append the generated ids into that list),
+because as we know the moduel with one forward pass produce or predict exactly one token
+
+2. yes to know what is legal we have a CD method which returns a list of integers of valid token ids depends on the state
+
+3. we kill the illegal token ids with a CD method mask_logits which return a numpy array object
+
+4. after we pick a token id, we update teh state with advance GenerationState method, and we append that token id picked
+with np.argmax into the generated ids.
+
+5. we can know where to stop just with the GS state attribute which ends up with END state there we stop the loop.
+
+___________________________________________________________________________________________________
+
+ok now let's write the full shape:
+
+setup: build extraction prompt -> encode -> input_ids -> fresh state -> fresh decoder -> empty generated_ids: list[int]
+
+
+loop (bounded by max_new_tokens):
+    1. logits = forward pass on (input_ids + generated_ids)
+    2. valid = decoder.get_valid_token_ids(state)
+    3. masked = decoder.mask_logits(logits, valid)
+    A. if all masked -> break with a logger
+    4. id = argmax(masked)
+        generated_ids.append(id)
+        state.advance(state)
+    5. if state.is_done(state):
+        break
+    
+return state.generated_text
