@@ -193,14 +193,8 @@ class FunctionCallGenerator:
 
     def select_function_loop(self, user_prompt: str) -> FunctionDefinition:
         prompt_text = build_selection_prompt(user_prompt, self.functions)
-        # all_valid: list[int] = []
 
-        # for fn in self.functions:
-        #     ids = self.vocab.get_ids_for_exact_string(fn.name)
-        #     if not ids:
-        #         ids = self.vocab.get_ids_with_prefix(fn.name[:4])
-        #     all_valid.extend(ids)
-
+        # JUST TO GET THE VOCAB_SIZE (wasted forward pass)
         input_ids = self._encode(prompt_text)
         logits = self._next_token_logits(input_ids)
         vocab_size = len(logits)
@@ -215,7 +209,7 @@ class FunctionCallGenerator:
             acc_ids = self._encode(accumulated) if accumulated else []
 
             valid_ids = []
-            for fn in self.functions:
+            for fn in candidates:
                 name_ids = self._encode(fn.name)
                 if len(name_ids) > len(acc_ids):
                     valid_ids.append(name_ids[len(acc_ids)])
@@ -228,8 +222,13 @@ class FunctionCallGenerator:
             masked = np.full(vocab_size, -np.inf, dtype=np.float32)
             masked[valid_ids] = logits[valid_ids]
             chosen_id = int(np.argmax(masked))
-            chosen_str = self.vocab.id_to_token.get(chosen_id, "").strip('Ġ')
+            chosen_str = self.vocab.id_to_token.get(chosen_id, "").lstrip('Ġ')
             accumulated += chosen_str
+
+        # fall-back
+        candidates = [fn for fn in self.functions
+                      if fn.name.startswith(accumulated)]
+        return candidates[0] if candidates else self.functions[0]
 
 
 
