@@ -133,7 +133,7 @@ class FunctionCallGenerator:
         return np.array(logits, dtype=np.float32)
 
     def select_function(self, user_prompt: str) -> FunctionDefinition:
-        """Use one LLM forward pass to pick the best matching function.
+        """Use LLM forward pass to pick the best matching function.
 
         The logits are constrained to only function-name token IDs:
         argmax over those positions gives the model's choice.
@@ -145,53 +145,6 @@ class FunctionCallGenerator:
             The chosen :class:`FunctionDefinition`
         """
 
-        prompt_text: str = build_selection_prompt(user_prompt, self.functions)
-        input_ids = self._encode(prompt_text)
-        fn_name_ids: dict[str, list[int]] = {}
-        all_valid: list[int] = []
-        for fn in self.functions:
-            ids = self.vocab.get_ids_for_exact_string(fn.name)
-            if not ids:
-                ids = self.vocab.get_ids_with_prefix(fn.name[:4])
-            fn_name_ids[fn.name] = ids
-            all_valid.extend(ids)
-
-        if not all_valid:
-            logger.warning(
-                "No function-name tokens found; using first function"
-                )
-            return self.functions[0]
-
-        logits = self._next_token_logits(input_ids)
-        vocab_size = len(logits)
-        valid_ids = [tid for tid in all_valid if tid < vocab_size]
-
-        masked = np.full(vocab_size, -np.inf, dtype=np.float32)
-        masked[valid_ids] = logits[valid_ids]
-
-        chosen_id = int(np.argmax(masked))
-        chosen_str = self.vocab.id_to_token.get(chosen_id, "").strip('Ġ')
-
-
-        # debug log
-        for fn in self.functions:
-            if fn.name == chosen_str or fn.name.startswith(chosen_str):
-                print(chosen_str)
-                logger.debug("Selected: %s (token_id=%d)", chosen_str, chosen_id)
-                return fn
-
-        # Fallback: highest raw logit among each function's name tokens
-        best_fn = self.functions[0]
-        best_score = -np.inf
-        for fn in self.functions:
-            for tid in fn_name_ids.get(fn.name, []):
-                if tid < vocab_size and logits[tid] > best_score:
-                    best_score = logits[tid]
-                    best_fn = fn
-        logger.warning("Fallback selection: %s", best_fn.name)
-        return best_fn
-
-    def select_function_loop(self, user_prompt: str) -> FunctionDefinition:
         prompt_text = build_selection_prompt(user_prompt, self.functions)
 
         # JUST TO GET THE VOCAB_SIZE (wasted forward pass)
@@ -204,6 +157,8 @@ class FunctionCallGenerator:
             candidates = [fn for fn in self.functions
                           if fn.name.startswith(accumulated)]
             if len(candidates) == 1:
+                logger.info("Selected %r for prompt %r",
+                            candidates[0].name, user_prompt)
                 return candidates[0]
 
             acc_ids = self._encode(accumulated) if accumulated else []
@@ -228,9 +183,10 @@ class FunctionCallGenerator:
         # fall-back
         candidates = [fn for fn in self.functions
                       if fn.name.startswith(accumulated)]
-        return candidates[0] if candidates else self.functions[0]
-
-
+        res = candidates[0] if candidates else self.functions[0]
+        logger.info("Selected %r for prompt %r",
+                    candidates[0].name, user_prompt)
+        return res
 
 
 if __name__ == "__main__":
