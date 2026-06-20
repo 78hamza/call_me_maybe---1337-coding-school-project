@@ -36,8 +36,8 @@ import numpy as np
 from numpy.typing import NDArray
 
 
-from src.models import FunctionDefinition, FunctionParameter
-from src.vocabulary import Vocabulary
+from models import FunctionDefinition, FunctionParameter
+from vocabulary import Vocabulary
 
 
 class GenerationState:

@@ -31,7 +31,7 @@ from get_functions_as_list import load_function
 import numpy as np
 
 
-from llm_sdk.llm_sdk import Small_LLM_Model
+from llm_sdk import Small_LLM_Model
 from models import FunctionDefinition
 from vocabulary import Vocabulary
 from constrained_decoder import GenerationState, ConstrainedDecoder
@@ -211,20 +211,33 @@ class FunctionCallGenerator:
         decoder = ConstrainedDecoder(self.vocab, fn_def)
         state = GenerationState(fn_def)
 
-        generated_ids = []
+        generated_ids: list[int] = []
         for _ in range(self.max_new_tokens):
             logits = self._next_token_logits(input_ids + generated_ids)
             valid = decoder.get_valid_token_ids(state)
             masked = decoder.mask_logits(logits, valid)
-            if not masked:
+
+            if np.all(np.isneginf(masked)):
                 logger.debug("loop breaked, masked is not!")
                 break
-            ids = int(np.argmax(masked))
-            generated_ids.append(ids)
-            token_str = self.vocab.id_to_token.get(ids)
+
+            next_id = int(np.argmax(masked))
+            token_str = self.vocab.id_to_token.get(next_id, "")
+
+            if not token_str:
+                break
+
+            generated_ids.append(next_id)
+
+            print(token_str)
+
             state.advance(token_str)
+
+            print(f"phase={state.phase:25} token={token_str!r} valid_count={len(valid)}")
+
             if state.is_done():
-                logger.info("The state is Done, generation json is completed.")
+                break
+
         return state.generated_text
 
 
@@ -240,7 +253,7 @@ if __name__ == "__main__":
     functions = load_function(file_func)
     func_gene = FunctionCallGenerator(llm, vocab, functions)
     user_prompt = "Reverse the string 'hello'"
-    fn_def: FunctionDefinition = func_gene.select_function_loop(user_prompt)
+    fn_def: FunctionDefinition = func_gene.select_function(user_prompt)
 
     # let's test now the json generation:
     json_generated: str = func_gene.generate_json(user_prompt, fn_def)
