@@ -58,6 +58,7 @@ class GenerationState:
         self.number_has_dot: bool = False
         self.param_index: int = 0
         self.generated_text: str = ""
+        self.string_has_content: bool = False
 
     @property
     def current_param(self) -> FunctionParameter | None:
@@ -138,6 +139,7 @@ class GenerationState:
 
                 elif param.type == "string":
                     self.phase = "IN_STRING_OPEN_QUOTE"
+                    self.string_has_content = False
 
                 elif param.type == "boolean":
                     self.phase = "IN_BOOLEAN_VALUE"
@@ -147,8 +149,10 @@ class GenerationState:
                 self.phase = "IN_STRING_VALUE"
 
         elif self.phase == "IN_STRING_VALUE":
-            if '"' in token_str:
+            if t == '"' and self.string_has_content:
                 self.phase = "AFTER_PARAM_VALUE"
+            else:
+                self.string_has_content = True
 
         elif self.phase == "IN_NUMBER_VALUE":
             if ',' in t or '}' in t:
@@ -211,11 +215,11 @@ class ConstrainedDecoder:
         self.fn_def: FunctionDefinition = fn_def
 
         # Structural JSON tokens
-        self._ids_open_brace = vocab.get_ids_starting_with("{")
-        self._ids_close_brace = vocab.get_ids_starting_with('}')
-        self._ids_quote = vocab.get_ids_starting_with('"')
-        self._ids_comma = vocab.get_ids_starting_with(",")
-        self._ids_colon = vocab.get_ids_starting_with(":")
+        self._ids_open_brace = vocab.get_ids_for_exact_string("{")
+        self._ids_close_brace = vocab.get_ids_for_exact_string('}')
+        self._ids_quote = vocab.get_ids_for_exact_string('"')
+        self._ids_comma = vocab.get_ids_for_exact_string(",")
+        self._ids_colon = vocab.get_ids_for_exact_string(":")
 
         # JSON key literals
         self._ids_name_key = self._key_ids("name")
