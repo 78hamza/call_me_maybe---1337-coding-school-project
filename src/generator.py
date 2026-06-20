@@ -262,6 +262,6 @@ if __name__ == "__main__":
 
     print(json_generated)
     # json output
-    # res = json.loads(json_generated[:len(json_generated)-1])
-    # print(type(res))
-    # print(res)
+    res = json.loads(json_generated)
+    print(type(res))
+    print(res)
