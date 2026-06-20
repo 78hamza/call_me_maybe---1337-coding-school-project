@@ -249,7 +249,7 @@ if __name__ == "__main__":
     llm = Small_LLM_Model()
     vocab_path = llm.get_path_to_vocab_file()
     vocab = Vocabulary(vocab_path)
-    file_func = '/home/hamzabouzian/dev/1337/42_projects/call_me_maybe/src/data/input/functions_definition.json'
+    file_func = 'functions_definition.json'
     functions = load_function(file_func)
     func_gene = FunctionCallGenerator(llm, vocab, functions)
     user_prompt = "Reverse the string 'hello'"
