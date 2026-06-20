@@ -59,6 +59,7 @@ class GenerationState:
         self.param_index: int = 0
         self.generated_text: str = ""
         self.string_has_content: bool = False
+        self.fn_name_so_far: str = ""
 
     @property
     def current_param(self) -> FunctionParameter | None:
@@ -100,11 +101,10 @@ class GenerationState:
                 self.phase = "IN_FN_NAME"
 
         elif self.phase == "IN_FN_NAME":
-            self.phase = "IN_FN_NAME_CLOSE_QUOTE"
-
-        elif self.phase == "IN_FN_NAME_CLOSE_QUOTE":
             if '"' in t:
                 self.phase = "AFTER_FN_NAME"
+            else:
+                self.fn_name_so_far += t
 
         elif self.phase == "AFTER_FN_NAME":
             if ',' in t:
@@ -290,7 +290,12 @@ class ConstrainedDecoder:
             return list(self._ids_quote)
 
         if phase == "IN_FN_NAME":
-            return list(self._ids_fn_name) or list(self.vocab.id_to_token)
+            target = self.fn_def.name
+            remaining = target[len(state.fn_name_so_far):]
+            if not remaining:
+                return list(self._ids_quote)
+            valid = self.vocab.get_ids_with_prefix(remaining)
+            return valid or list(self._ids_quote)
 
         if phase == "IN_FN_NAME_CLOSE_QUOTE":
             return list(self._ids_quote)
