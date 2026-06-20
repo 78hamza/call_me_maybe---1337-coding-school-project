@@ -254,7 +254,7 @@ if __name__ == "__main__":
     file_func = 'functions_definition.json'
     functions = load_function(file_func)
     func_gene = FunctionCallGenerator(llm, vocab, functions)
-    user_prompt = "Reverse the string 'hello'"
+    user_prompt = "What is the sum of 2 and 3?"
     fn_def: FunctionDefinition = func_gene.select_function(user_prompt)
 
     # let's test now the json generation:

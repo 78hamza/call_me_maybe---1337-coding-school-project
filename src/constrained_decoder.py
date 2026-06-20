@@ -272,10 +272,9 @@ class ConstrainedDecoder:
             List of matching token IDs.
         """
         result: list[int] = []
-        target = f'"{key}"'
         for tid, tok in self.vocab.id_to_token.items():
             stripped = tok.lstrip('Ġ').strip()
-            if stripped == target:
+            if stripped == key:
                 result.append(tid)
         if not result and key:
             return self.vocab.get_ids_starting_with(key[0])
