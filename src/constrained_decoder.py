@@ -149,7 +149,7 @@ class GenerationState:
                 self.phase = "IN_STRING_VALUE"
 
         elif self.phase == "IN_STRING_VALUE":
-            if t == '"' and self.string_has_content:
+            if '"' in t and self.string_has_content:
                 self.phase = "AFTER_PARAM_VALUE"
             else:
                 self.string_has_content = True
@@ -180,12 +180,12 @@ class GenerationState:
                 self.phase = (
                     "IN_PARAM_KEY"
                     if self.param_index < len(self.fn_def.parameters)
-                    else "CLOSE_PARAM"
+                    else "CLOSE_PARAMS"
                 )
             elif "}" in t:
                 self.phase = "CLOSE_OUTER"
 
-        elif self.phase == "CLOSE_PARAM":
+        elif self.phase == "CLOSE_PARAMS":
             if "}" in t:
                 self.phase = "CLOSE_OUTER"
 
