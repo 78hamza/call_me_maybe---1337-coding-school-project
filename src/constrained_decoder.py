@@ -147,7 +147,7 @@ class GenerationState:
                 self.phase = "IN_STRING_VALUE"
 
         elif self.phase == "IN_STRING_VALUE":
-            if token_str.strip() == '"':
+            if '"' in token_str:
                 self.phase = "AFTER_PARAM_VALUE"
 
         elif self.phase == "IN_NUMBER_VALUE":
