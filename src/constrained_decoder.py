@@ -218,8 +218,8 @@ class ConstrainedDecoder:
         self._ids_colon = vocab.get_ids_starting_with(":")
 
         # JSON key literals
-        self._ids_name_key = vocab.get_ids_starting_with("name")
-        self._ids_params_key = vocab.get_ids_starting_with("parameters")
+        self._ids_name_key = self._key_ids("name")
+        self._ids_params_key = self._key_ids("parameters")
 
         # Function name value
         self._ids_fn_name = vocab.get_ids_starting_with(fn_def.name)
