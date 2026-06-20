@@ -89,10 +89,18 @@ class GenerationState:
                 self.phase = "AFTER_OPEN"
 
         elif self.phase == "AFTER_OPEN":
+            if '"' in t:
+                self.phase = "IN_NAME_KEY"
+
+        elif self.phase == "IN_NAME_KEY":
             if "name" in t:
                 self.phase = "AFTER_NAME_KEY"
 
         elif self.phase == "AFTER_NAME_KEY":
+            if '"' in t:
+                self.phase = "CLOSE_QUOT"
+
+        elif self.phase == "CLOSE_QUOT":
             if ':' in t:
                 self.phase = "IN_FN_NAME_OPEN_QUOTE"
 
@@ -111,10 +119,18 @@ class GenerationState:
                 self.phase = "EXPECT_PARAMS_KEY"
 
         elif self.phase == "EXPECT_PARAMS_KEY":
+            if '"' in t:
+                self.phase = "IN_PARAMETERS_KEY"
+
+        elif self.phase == "IN_PARAMETERS_KEY":
             if "parameters" in t:
                 self.phase = "AFTER_PARAMS_KEY"
 
         elif self.phase == "AFTER_PARAMS_KEY":
+            if '"' in t:
+                self.phase = "AFER_PARAM_KEY_CLOSE_QUOT"
+
+        elif self.phase == "AFER_PARAM_KEY_CLOSE_QUOT":
             if ':' in t:
                 self.phase = "IN_PARAMS_OBJ"
 
@@ -259,7 +275,7 @@ class ConstrainedDecoder:
         target = f'"{key}"'
         for tid, tok in self.vocab.id_to_token.items():
             stripped = tok.lstrip('Ġ').strip()
-            if stripped == target or stripped == key:
+            if stripped == target:
                 result.append(tid)
         if not result and key:
             return self.vocab.get_ids_starting_with(key[0])
@@ -281,9 +297,15 @@ class ConstrainedDecoder:
             return list(self._ids_open_brace)
 
         if phase == "AFTER_OPEN":
-            return list(self._ids_name_key) or list(self._ids_quote)
+            return list(self._ids_quote)
+
+        if phase == "IN_NAME_KEY":
+            return list(self._ids_name_key)
 
         if phase == "AFTER_NAME_KEY":
+            return list(self._ids_quote)
+
+        if phase == "CLOSE_QUOT":
             return list(self._ids_colon)
 
         if phase == "IN_FN_NAME_OPEN_QUOTE":
@@ -304,9 +326,18 @@ class ConstrainedDecoder:
             return list(self._ids_comma)
 
         if phase == "EXPECT_PARAMS_KEY":
-            return list(self._ids_params_key) or list(self._ids_quote)
+            return list(self._ids_quote)
+
+        if phase == "IN_PARAMETERS_KEY":
+            return list(self._ids_params_key)
+
+        # if phase == "AFTER_PARAMS_KEY":
+        #     return list(self._ids_colon)
 
         if phase == "AFTER_PARAMS_KEY":
+            return list(self._ids_quote)
+
+        if phase == "AFER_PARAM_KEY_CLOSE_QUOT":
             return list(self._ids_colon)
 
         if phase == "IN_PARAMS_OBJ":

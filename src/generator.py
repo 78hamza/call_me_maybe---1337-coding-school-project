@@ -206,6 +206,7 @@ class FunctionCallGenerator:
         """
 
         prompt_text = build_extraction_prompt(user_prompt, fn_def)
+        print(prompt_text, end='\n\n')
         input_ids = self._encode(prompt_text)
 
         decoder = ConstrainedDecoder(self.vocab, fn_def)
@@ -258,4 +259,9 @@ if __name__ == "__main__":
 
     # let's test now the json generation:
     json_generated: str = func_gene.generate_json(user_prompt, fn_def)
+
     print(json_generated)
+    # json output
+    # res = json.loads(json_generated[:len(json_generated)-1])
+    # print(type(res))
+    # print(res)
