@@ -277,7 +277,7 @@ class ConstrainedDecoder:
             return list(self._ids_open_brace)
 
         if phase == "AFTER_OPEN":
-            return list(self._ids_fn_name) or list(self._ids_quote)
+            return list(self._ids_name_key) or list(self._ids_quote)
 
         if phase == "AFTER_NAME_KEY":
             return list(self._ids_colon)

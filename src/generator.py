@@ -223,7 +223,6 @@ class FunctionCallGenerator:
 
             next_id = int(np.argmax(masked))
             token_str = self.vocab.id_to_token.get(next_id, "")
-            if token_str == "name"
 
             if not token_str:
                 break
