@@ -254,7 +254,7 @@ class ConstrainedDecoder:
         result: list[int] = []
         target = f'"{key}"'
         for tid, tok in self.vocab.id_to_token.items():
-            stripped = tok.strip()
+            stripped = tok.lstrip('Ġ').strip()
             if stripped == target or stripped == key:
                 result.append(tid)
         if not result and key:
