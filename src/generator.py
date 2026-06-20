@@ -233,7 +233,7 @@ class FunctionCallGenerator:
 
             state.advance(token_str)
 
-            print(f"phase={state.phase:25} token={token_str!r} valid_count={len(valid)}")
+            # print(f"phase={state.phase:25} token={token_str!r} valid_count={len(valid)}")
 
             if state.is_done():
                 break
