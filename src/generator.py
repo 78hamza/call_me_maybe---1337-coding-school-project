@@ -230,17 +230,22 @@ class FunctionCallGenerator:
 
             generated_ids.append(next_id)
 
-            # print(token_str)
-
             state.advance(token_str)
-
-            print(f"phase={state.phase:25} token={token_str!r} valid_count={len(valid)}")
 
             if state.is_done():
                 break
 
         text = state.generated_text.replace('Ġ', ' ').replace('Ċ', '\n')
         return text
+
+    def _parse_parameters(self):
+        pass
+
+    def _regex_fallback(self):
+        pass
+
+    def _coerce(self):
+        pass
 
 
 if __name__ == "__main__":
