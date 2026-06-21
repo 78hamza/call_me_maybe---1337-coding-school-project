@@ -251,7 +251,7 @@ class FunctionCallGenerator:
         """
         fn_def = self.select_function(user_prompt)
         logger.info("Prompt %r -> %s", user_prompt, fn_def.name)
-        json_str = self.generate_json(user_prompt)
+        json_str = self.generate_json(user_prompt, fn_def)
         parameters = self._parse_parameters(json_str, fn_def)
         return FunctionCall(
             prompt=user_prompt, name=fn_def.name, parameters=parameters
