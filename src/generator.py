@@ -23,7 +23,7 @@ already sliced to the last position (the next-token distribution)
 """
 
 import json
-import re
+# import re
 import logging
 from typing import Any
 
@@ -33,6 +33,7 @@ import numpy as np
 
 from llm_sdk import Small_LLM_Model
 from models import FunctionDefinition
+from models import FunctionCall
 from vocabulary import Vocabulary
 from constrained_decoder import GenerationState, ConstrainedDecoder
 
@@ -238,14 +239,84 @@ class FunctionCallGenerator:
         text = state.generated_text.replace('Ġ', ' ').replace('Ċ', '\n')
         return text
 
-    def _parse_parameters(self):
+    def generate(self, user_prompt: str) -> FunctionCall:
+        """Full pipline, select function -> generate json
+        -> FunctionCall
+
+        Args:
+            user_prompt: the original user request
+
+        Returns:
+            A :class:FunctionCall with typed parameters
+        """
+        fn_def = self.select_function(user_prompt)
+        logger.info("Prompt %r -> %s", user_prompt, fn_def.name)
+        json_str = self.generate_json(user_prompt)
+        parameters = self._parse_parameters(json_str, fn_def)
+        return FunctionCall(
+            prompt=user_prompt, name=fn_def.name, parameters=parameters
+        )
+
+    def _parse_parameters(
+            self,
+            json_str: str,
+            fn_def: FunctionDefinition
+    ) -> dict[str, Any]:
+        try:
+            parsed = json.loads(json_str)
+            raw_params: dict[str, Any] = parsed.get('parameters', {})
+        except Exception as e:
+            logger.error("JSON parse error: %s | raw=%r", e, json_str)
+
+        res: dict[str, Any] = {}
+        for param in fn_def.parameters:
+            if param.name not in raw_params:
+                logger.warning("Missing param %r in output.", param.name)
+                continue
+            res[param.name] = self._coerce(raw_params[param.name], param.type)
+        return res
+
+    @staticmethod
+    def _regex_fallback(
+        text: str,
+        fn_def: FunctionDefinition
+    ) -> dict[str, Any]:
+        """emergency extraction with regex when json.loads fails
+
+        The only use of re module in the project, and only as post processing
+        recovery.
+
+        Args:
+            text: the malformed JSON string.
+            fn_def: used to know which params to look for.
+
+        Returns:
+            Best effort dict of parameter name -> raw value.
+        """
         pass
 
-    def _regex_fallback(self):
-        pass
+    @staticmethod
+    def _coerce(value: Any, type_str: str) -> Any:
+        """Coerce a raw JSON value to the declared parameter type.
 
-    def _coerce(self):
-        pass
+        Args:
+            value: the value as parsed
+            type_str: the declared type
+        """
+        try:
+            if type_str == "string":
+                return str(value)
+            if type_str == "integer":
+                return int(value)
+            if type_str == "number":
+                return float(value)
+            if type_str == "boolean":
+                if isinstance(value, bool):
+                    return value
+                return str(value).lower() == "true"
+        except (ValueError, TypeError):
+            pass
+        return value
 
 
 if __name__ == "__main__":
@@ -260,13 +331,5 @@ if __name__ == "__main__":
     functions = load_function(file_func)
     func_gene = FunctionCallGenerator(llm, vocab, functions)
     user_prompt = "What is the sum of 2 and 3?"
-    fn_def: FunctionDefinition = func_gene.select_function(user_prompt)
-
-    # let's test now the json generation:
-    json_generated: str = func_gene.generate_json(user_prompt, fn_def)
-
-    print(json_generated)
-    # json output
-    res = json.loads(json_generated)
-    print(type(res))
-    print(res)
+    res = func_gene.generate(user_prompt)
+    print(res.parameters, res.name, res.parameters)
