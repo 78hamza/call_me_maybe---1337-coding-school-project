@@ -1,0 +1,21 @@
+ok let's understand first what is this pipline project phase's what it is:
+
+this step is the bridge between the files that are on disk waits to be processed, and the generator that actually needs these files to START
+producing a valid json generator object.
+
+great so now what it needs to start building this step:
+-> pathes to the inputs and outputs
+-> loads functions
+-> load prompts
+-> llm
+-> vocabulary
+
+what it produces:
+a result json file in data/output, contain a list of FunctionCall objects.
+
+The core idea of this pipline code:
+
+1. we start setuping by instantializing the llm, vocabulary and load functions, prompts
+2. we prepare a list of FunctionCall objects
+3. we loop for each prompt and generate a FunctionCall
+4. 

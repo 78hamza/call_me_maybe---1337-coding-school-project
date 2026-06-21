@@ -27,13 +27,11 @@ import json
 import logging
 from typing import Any
 
-from get_functions_as_list import load_function
 import numpy as np
 
 
 from llm_sdk import Small_LLM_Model
-from models import FunctionDefinition
-from models import FunctionCall
+from models import FunctionDefinition, FunctionCall
 from vocabulary import Vocabulary
 from constrained_decoder import GenerationState, ConstrainedDecoder
 
@@ -277,25 +275,6 @@ class FunctionCallGenerator:
         return res
 
     @staticmethod
-    def _regex_fallback(
-        text: str,
-        fn_def: FunctionDefinition
-    ) -> dict[str, Any]:
-        """emergency extraction with regex when json.loads fails
-
-        The only use of re module in the project, and only as post processing
-        recovery.
-
-        Args:
-            text: the malformed JSON string.
-            fn_def: used to know which params to look for.
-
-        Returns:
-            Best effort dict of parameter name -> raw value.
-        """
-        pass
-
-    @staticmethod
     def _coerce(value: Any, type_str: str) -> Any:
         """Coerce a raw JSON value to the declared parameter type.
 
@@ -317,19 +296,3 @@ class FunctionCallGenerator:
         except (ValueError, TypeError):
             pass
         return value
-
-
-if __name__ == "__main__":
-    # logging.basicConfig(level=logging.DEBUG)
-
-    # here we testing the selection function
-
-    llm = Small_LLM_Model()
-    vocab_path = llm.get_path_to_vocab_file()
-    vocab = Vocabulary(vocab_path)
-    file_func = 'functions_definition.json'
-    functions = load_function(file_func)
-    func_gene = FunctionCallGenerator(llm, vocab, functions)
-    user_prompt = "What is the sum of 2 and 3?"
-    res = func_gene.generate(user_prompt)
-    print(res.parameters, res.name, res.parameters)
