@@ -160,7 +160,7 @@ def write_output_result(func_calling: list[FunctionCall], output_path: str) -> N
 
     # let's dump the dict objet into the ouput file
     with open(output_path, 'w') as f:
-        json.dump(res, f)
+        json.dump(res, f, indent=4)
 
 
 
