@@ -140,8 +140,8 @@ def find_file(filename, search_root="."):
     return None
 
 def experi():
-    path = "/home/hamzabouzian/dev/1337/42_projects/call_me_maybe/src/garbidge/functions_definition.json"
-    calling_path = "/home/hamzabouzian/dev/1337/42_projects/call_me_maybe/src/data/input/function_calling_tests.json"
+    path = find_file("functions_definition.json")
+    calling_path = find_file("function_calling_tests.json")
     llm = Small_LLM_Model()
     vocab_path = get_vocab_path(llm)
 
