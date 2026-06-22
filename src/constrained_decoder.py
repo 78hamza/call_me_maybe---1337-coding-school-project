@@ -60,6 +60,7 @@ class GenerationState:
         self.generated_text: str = ""
         self.string_has_content: bool = False
         self.fn_name_so_far: str = ""
+        self.string_len = 0
 
     @property
     def current_param(self) -> FunctionParameter | None:
@@ -177,6 +178,7 @@ class GenerationState:
         elif self.phase == "IN_STRING_VALUE":
             if '"' in t and self.string_has_content:
                 self.phase = "AFTER_PARAM_VALUE"
+                self.string_len += 1
             else:
                 self.string_has_content = True
 
@@ -239,6 +241,7 @@ class ConstrainedDecoder:
         """
         self.vocab: Vocabulary = vocab
         self.fn_def: FunctionDefinition = fn_def
+        self.max_string_len = 30
 
         # Structural JSON tokens
         self._ids_open_brace = vocab.get_ids_for_exact_string("{")
@@ -372,17 +375,19 @@ class ConstrainedDecoder:
             return (self._ids_quote)
 
         if phase == "IN_STRING_VALUE":
+            if state.string_len >= self.max_string_len:
+                return list(self._ids_quote)
             return list(self.vocab.id_to_token)
 
         if phase == "IN_NUMBER_VALUE":
-            valid: list[int] = list(self._ids_digits)
+            valid_in_number: list[int] = list(self._ids_digits)
             if not state.number_has_dot:
-                valid.extend(self._ids_dot)
+                valid_in_number.extend(self._ids_dot)
             if not state.number_started:
-                valid.extend(self._ids_minus)
-            valid.extend(self._ids_comma)
-            valid.extend(self._ids_close_brace)
-            return list(set(valid))
+                valid_in_number.extend(self._ids_minus)
+            valid_in_number.extend(self._ids_comma)
+            valid_in_number.extend(self._ids_close_brace)
+            return list(set(valid_in_number))
 
         if phase == "IN_BOOLEAN_VALUE":
             return list(self._ids_true) + list(self._ids_false)
