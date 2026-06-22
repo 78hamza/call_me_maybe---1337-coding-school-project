@@ -167,6 +167,7 @@ class GenerationState:
                 elif param.type == "string":
                     self.phase = "IN_STRING_OPEN_QUOTE"
                     self.string_has_content = False
+                    self.string_len = 0 
 
                 elif param.type == "boolean":
                     self.phase = "IN_BOOLEAN_VALUE"
@@ -178,9 +179,9 @@ class GenerationState:
         elif self.phase == "IN_STRING_VALUE":
             if '"' in t and self.string_has_content:
                 self.phase = "AFTER_PARAM_VALUE"
-                self.string_len += 1
             else:
                 self.string_has_content = True
+                self.string_len += 1
 
         elif self.phase == "IN_NUMBER_VALUE":
             if ',' in t or '}' in t:
