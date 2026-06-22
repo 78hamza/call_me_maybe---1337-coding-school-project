@@ -133,18 +133,43 @@ def function_calling_generation(
 
     return res
 
+
 def find_file(filename, search_root="."):
     for dirpath, dirnames, filenames in os.walk(search_root):
         if filename in filenames:
             return os.path.join(dirpath, filename)
     return None
 
+
+def write_output_result(func_calling: list[FunctionCall], output_path: str) -> None:
+    """Wrtie the final `function_calling_results.json`
+
+    Args:
+        func_calling (list[FunctionCall]): list of FunctionCall objects
+        output_path: the path of the output file
+    """
+    res: list[dict[str, str]] = []
+
+    for i in func_calling:
+        raw: dict[str, str] = {}
+        raw["prompt"] = i.prompt
+        raw["name"] = i.name
+        raw["parameters"] = i.parameters
+
+        res.append(raw)
+
+    # let's dump the dict objet into the ouput file
+    with open(output_path, 'w') as f:
+        json.dump(res, f)
+
+
+
 def experi():
     path = find_file("functions_definition.json")
     calling_path = find_file("function_calling_tests.json")
     llm = Small_LLM_Model()
     vocab_path = get_vocab_path(llm)
-
+    output_file = "output_result.json"
     # res = load_function_definition(path)
 
     # for fn in res:
@@ -155,8 +180,8 @@ def experi():
 
     # for i in res:
     #     print(i.prompt, ' | ', i.name, ' | ', i.parameters, ' | ')
-    print(len(res))
+
+    write_output_result(res, output_file)
 
 
 experi()
-
