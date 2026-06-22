@@ -1,8 +1,25 @@
+"""
+pipline.py
+
+File I/O and the main processing loop.
+
+This module knows nothing about LLMs, tokens, logtis, or JSON grammars.
+Its only responsabilities:
+
+    1. Loads function_definiitons.json -> list[FunctionDefinition]
+    2. loads prompts => list[str]
+    3. for each prompt call generator -> FunctionCall
+    4. catch per-prompt failure gracefully (log + skip, never crach)
+    5. write function_calling_results.json
+"""
+
+
 from vocabulary import Vocabulary
 from models import FunctionCall, FunctionDefinition
 from llm_sdk import Small_LLM_Model
 from generator import FunctionCallGenerator
 import logging
+from typing import Any
 
 
 import json
@@ -11,37 +28,131 @@ import json
 logger = logging.getLogger(__name__)
 
 
-class Pipline:
-    def __init__(
-        self,
-        llm: Small_LLM_Model,
-        vocab: Vocabulary,
-        fn_def_path: str,
-        prompts_path: str,
-        output_path: str
-    ) -> None:
-        self.llm: Small_LLM_Model = llm
-        self.vocab: Vocabulary = vocab
-        self.generator =
-        self.fn_def_path: str = fn_def_path
-        self.prompts_path: str = prompts_path
-        self.output_path: str = output_path
-        self.prompts: list[str] = []
+def load_function_definition(file_path: str) -> list[FunctionDefinition]:
+    """Loads function definition from the `functinons_definition.json`
 
-    def load_prompts(self) -> None:
-        try:
-            with open(self.prompts_path, 'r') as f:
-                prompts_data = json.load(f)
+    Args:
+        file_path: the absolute path in the function definition path
 
-                for k in prompts_data:
-                    self.prompts.append(prompts_data.get(k, ""))
-        except Exception as e:
-            logger.error("Prompts loading error: %s", e)
+    Returns:
+        list of :class:`FunctionDefinition`
+    """
+    res: list[FunctionDefinition] = []
 
-    def generate(self) -> list[FunctionCall]:
-        res: list[FunctionCall] = []
-        for p in self.prompts:
-            res.append(self.)
+    if not file_path:
+        raise ValueError("The file path field is invalid !")
+
+    with open(file_path, 'r') as f:
+        data: list[dict[str, str]] = json.load(f)
+
+    for raw in data:
+        res.append(FunctionDefinition.from_raw(raw))
+
+    if not res:
+        logger.warning(
+            "the %r is empty! please check the file is contains prompts",
+            res
+            )
+
+    return res
 
 
+def get_vocab_path(llm: Small_LLM_Model) -> str:
+    """Get the vocab path for the vocabulary loads.
+
+    Args:
+        llm (Small_LLM_Model): the LLM model inside the llm_sdk
+
+    Returns:
+        The vocab path.
+    """
+    return llm.get_path_to_vocab_file()
+
+
+def load_prompt(file_path: str) -> list[str]:
+    """Access to the `function_calling_test.json` to fetch prompts.
+
+    Args:
+        file_path (str): the abasolute path into the
+        `function_calling_test.json` file.
+
+    Returns:
+        list[str]: a list of prompts ready to be processed in the generator.
+    """
+    res: list[str] = []
+
+    if not file_path:
+        raise ValueError("The file path field is invalid !")
+
+    # read the file first
+    with open(file_path, 'r') as f:
+        data: list[dict[str, str]] = json.load(f)
+
+    for raw in data:
+        res.append(raw.get('prompt', ""))
+
+    if not res:
+        logger.warning(
+            "the %r is empty! please check the file is contains prompts",
+            res
+            )
+
+    return res
+
+
+def function_calling_generation(
+    llm: Small_LLM_Model,
+    vocab_path: str,
+    fn_def_file_path: str,
+    prompt_file_path: str
+        ) -> list[FunctionCall]:
+    """Loop through each prompt and generate a :class:`FunctionCall`
+
+    Args:
+        llm (Small_LLM_Model): The LLM model inside llm_sdk
+        vocab_path (str): The absolut path to the vocab file.
+
+    Returns:
+        list[FunctionCall]: a list of :class:`FunctionCall` objects
+    """
+    res: list[FunctionCall] = []
+
+    vocab = Vocabulary(vocab_path)
+    functions = load_function_definition(fn_def_file_path)
+    generator = FunctionCallGenerator(
+        llm,
+        vocab,
+        functions,
+    )
+
+    prompts = load_prompt(prompt_file_path)
+    for p in prompts:
+        fn_calling = generator.generate(p)
+        res.append(fn_calling)
+        # logger.info("Prompt %s generated", p)
+        print(f"prompt is generated: {p}")
+
+    return res
+
+
+def experi():
+    path = "/home/hamzabouzian/dev/1337/42_projects/call_me_maybe/src/garbidge/functions_definition.json"
+    calling_path = "/home/hamzabouzian/dev/1337/42_projects/call_me_maybe/src/data/input/function_calling_tests.json"
+    llm = Small_LLM_Model()
+    vocab_path = get_vocab_path(llm)
+
+    # res = load_function_definition(path)
+
+    # for fn in res:
+    #     print(fn.name, fn.description, fn.parameters, fn.returns)
+
+
+    res = function_calling_generation(llm, vocab_path, path, calling_path)
+
+    for i in res:
+        print(i.prompt, ' | ', i.name, ' | ', i.parameters, ' | ')
+
+
+
+experi()
 

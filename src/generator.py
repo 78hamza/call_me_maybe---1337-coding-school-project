@@ -205,7 +205,6 @@ class FunctionCallGenerator:
         """
 
         prompt_text = build_extraction_prompt(user_prompt, fn_def)
-        print(prompt_text, end='\n\n')
         input_ids = self._encode(prompt_text)
 
         decoder = ConstrainedDecoder(self.vocab, fn_def)
