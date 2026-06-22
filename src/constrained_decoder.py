@@ -60,6 +60,7 @@ class GenerationState:
         self.generated_text: str = ""
         self.string_has_content: bool = False
         self.fn_name_so_far: str = ""
+        self.param_key_so_far: str = ""
         self.string_len = 0
 
     @property
@@ -146,9 +147,10 @@ class GenerationState:
                 self.phase = "IN_PARAM_KEY_NAME"
 
         elif self.phase == "IN_PARAM_KEY_NAME":
-            param = self.current_param
-            if param and param.name in t:
+            if '"' == t:
                 self.phase = "AFTER_PARAM_KEY_NAME"
+            else:
+                self.param_key_so_far += t
 
         elif self.phase == "AFTER_PARAM_KEY_NAME":
             if '"' in t:
@@ -167,7 +169,7 @@ class GenerationState:
                 elif param.type == "string":
                     self.phase = "IN_STRING_OPEN_QUOTE"
                     self.string_has_content = False
-                    self.string_len = 0 
+                    self.string_len = 0
 
                 elif param.type == "boolean":
                     self.phase = "IN_BOOLEAN_VALUE"
@@ -361,10 +363,13 @@ class ConstrainedDecoder:
 
         if phase == "IN_PARAM_KEY_NAME":
             param = state.current_param
-            if param:
-                ids = self._ids_param_key.get(param.name, [])
-                return list(ids) if ids else list(self._ids_quote)
-            return list(self._ids_quote)
+            if not param:
+                return list(self._ids_quote)
+
+            target = param.name
+            remaining = target[len(state.param_key_so_far):]
+            valid = self.vocab.get_ids_with_prefix(remaining)
+            return valid or list(self._ids_quote)
 
         if phase == "AFTER_PARAM_KEY_NAME":
             return list(self._ids_quote)
