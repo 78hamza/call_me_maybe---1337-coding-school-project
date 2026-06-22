@@ -13,7 +13,7 @@ Its only responsabilities:
     5. write function_calling_results.json
 """
 
-
+import os
 from vocabulary import Vocabulary
 from models import FunctionCall, FunctionDefinition
 from llm_sdk import Small_LLM_Model
@@ -129,11 +129,15 @@ def function_calling_generation(
     for p in prompts:
         fn_calling = generator.generate(p)
         res.append(fn_calling)
-        # logger.info("Prompt %s generated", p)
-        print(f"prompt is generated: {p}")
+        logger.info("Prompt %s generated", p)
 
     return res
 
+def find_file(filename, search_root="."):
+    for dirpath, dirnames, filenames in os.walk(search_root):
+        if filename in filenames:
+            return os.path.join(dirpath, filename)
+    return None
 
 def experi():
     path = "/home/hamzabouzian/dev/1337/42_projects/call_me_maybe/src/garbidge/functions_definition.json"
@@ -149,9 +153,9 @@ def experi():
 
     res = function_calling_generation(llm, vocab_path, path, calling_path)
 
-    for i in res:
-        print(i.prompt, ' | ', i.name, ' | ', i.parameters, ' | ')
-
+    # for i in res:
+    #     print(i.prompt, ' | ', i.name, ' | ', i.parameters, ' | ')
+    print(len(res))
 
 
 experi()

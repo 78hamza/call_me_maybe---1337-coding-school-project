@@ -266,11 +266,15 @@ class FunctionCallGenerator:
             logger.error("JSON parse error: %s | raw=%r", e, json_str)
 
         res: dict[str, Any] = {}
-        for param in fn_def.parameters:
-            if param.name not in raw_params:
-                logger.warning("Missing param %r in output.", param.name)
-                continue
-            res[param.name] = self._coerce(raw_params[param.name], param.type)
+        if raw_params:
+            for param in fn_def.parameters:
+                if param.name not in raw_params:
+                    logger.warning("Missing param %r in output.", param.name)
+                    continue
+                res[param.name] = self._coerce(raw_params[param.name],
+                                               param.type)
+        else:
+            logger.error("raw params is not associated with a value")
         return res
 
     @staticmethod
