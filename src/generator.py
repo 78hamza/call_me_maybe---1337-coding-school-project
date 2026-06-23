@@ -23,7 +23,7 @@ already sliced to the last position (the next-token distribution)
 """
 
 import json
-# import re
+import re
 import logging
 from typing import Any
 
@@ -234,6 +234,7 @@ class FunctionCallGenerator:
                 break
 
         text = state.generated_text.replace('Ġ', ' ').replace('Ċ', '\n')
+        text = re.sub(r',\s*,', ',', text)
         return text
 
     def generate(self, user_prompt: str) -> FunctionCall:

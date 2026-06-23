@@ -145,16 +145,17 @@ class GenerationState:
         elif self.phase == "IN_PARAM_KEY":
             if '"' in t:
                 self.phase = "IN_PARAM_KEY_NAME"
+                self.param_key_so_far = ""
 
         elif self.phase == "IN_PARAM_KEY_NAME":
-            if '"' == t:
-                self.phase = "AFTER_PARAM_KEY_NAME"
+            if '"' in t:
+                self.phase = "AFTER_PARAM_KEY"
             else:
                 self.param_key_so_far += t
 
-        elif self.phase == "AFTER_PARAM_KEY_NAME":
-            if '"' in t:
-                self.phase = "AFTER_PARAM_KEY"
+        # elif self.phase == "AFTER_PARAM_KEY_NAME":
+        #     if '"' in t:
+        #         self.phase = "AFTER_PARAM_KEY"
 
         elif self.phase == "AFTER_PARAM_KEY":
             if ':' in t:
@@ -365,14 +366,15 @@ class ConstrainedDecoder:
             param = state.current_param
             if not param:
                 return list(self._ids_quote)
-
             target = param.name
             remaining = target[len(state.param_key_so_far):]
+            if not remaining:
+                return list(self._ids_quote)
             valid = self.vocab.get_ids_with_prefix(remaining)
             return valid or list(self._ids_quote)
 
-        if phase == "AFTER_PARAM_KEY_NAME":
-            return list(self._ids_quote)
+        # if phase == "AFTER_PARAM_KEY_NAME":
+        #     return list(self._ids_quote)
 
         if phase == "AFTER_PARAM_KEY":
             return list(self._ids_colon)
@@ -399,7 +401,10 @@ class ConstrainedDecoder:
             return list(self._ids_true) + list(self._ids_false)
 
         if phase == "AFTER_PARAM_VALUE":
-            return list(self._ids_comma) + list(self._ids_close_brace)
+            if state.param_index + 1 < len(state.fn_def.parameters):
+                return list(self._ids_comma)
+            else:
+                return list(self._ids_close_brace)
 
         if phase == "CLOSE_PARAMS":
             return list(self._ids_close_brace)
