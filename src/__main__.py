@@ -1,8 +1,14 @@
-from llm_sdk import Small_LLM_Model
-from pipeline import *
 import sys
 import logging
 from collections import deque
+
+
+from llm_sdk import Small_LLM_Model
+from pipeline import (load_function_definition, find_file,
+                      function_calling_generation,
+                      write_output_result,
+                      get_vocab_path)
+from models import FunctionDefinition, FunctionCall
 
 
 logger = logging.getLogger(__name__)
@@ -29,7 +35,7 @@ def read_args(required_args: list[str]) -> list[str]:
 
     for i in range(1, len(sys.argv)):
         arg = sys.argv[i]
-        if arg not in required_args:
+        if i % 2 == 0 and arg not in required_args:
             logger.error("Argument %r is missing", arg)
         res.append(arg)
 
@@ -57,6 +63,42 @@ def parse_args(args_list: list[str]) -> dict[str, str]:
     return res
 
 
+def run_pipline(args_mapped: dict[str, str]) -> None:
+    """Runs the pipline module
+
+    Args:
+        args_mapped: A dict of arguments mapped flag -> its value
+    """
+    llm = Small_LLM_Model()
+
+    fn_def_path: str | None = find_file(
+        args_mapped.get('-functions_definition.json')
+        )
+    input_file: str | None = find_file(
+        args_mapped.get('-input')
+    )
+    output: str | None = find_file(
+        args_mapped.get('-output')
+    )
+    vocab_path: str = get_vocab_path(llm)
+    res: list[FunctionCall] = function_calling_generation(
+        llm,
+        vocab_path,
+        fn_def_path,
+        input_file,
+    )
+
+    write_output_result(res, output)
+    logger.info("The file %r is ready in %r",
+                args_mapped.get('-output'), output)
+
 
 if __name__ == "__main__":
-    pass
+    required_args = [
+        "-functions_definition ",
+        "-input",
+        "-output"
+    ]
+    args_list: list[str] = read_args(required_args)
+    args: dict[str, str] = parse_args(args_list)
+    run_pipline(args)
