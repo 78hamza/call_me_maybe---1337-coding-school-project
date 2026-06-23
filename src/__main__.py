@@ -18,7 +18,7 @@ def check_flag(flag: str) -> bool:
     return flag.startswith('-')
 
 
-def read_args(required_args: list[str]) -> list[str]:
+def read_args(required_flags: list[str]) -> list[str]:
     """Reads the argument from the input, and checking them with
     the required arguments.
 
@@ -32,13 +32,17 @@ def read_args(required_args: list[str]) -> list[str]:
     If an argument is missed, we exit with 1 status plus a clear message
     """
     res: list[str] = []
+    seen: list[str] = []
 
     for i in range(1, len(sys.argv)):
         arg = sys.argv[i]
-        # if i % 2 == 0 and arg not in required_args:
-        #     logger.error("Argument %r is missing", arg)
+        if arg in required_flags:
+            seen.append(arg)
         res.append(arg)
-
+    seen = set(seen)
+    for flag in seen:
+        if flag not in required_flags:
+            logger.error("Missing flag %s", flag)
     return res
 
 
@@ -99,12 +103,9 @@ if __name__ == "__main__":
         "-input",
         "-output"
     ]
-    args_list: list[str] = read_args(required_args)
-    args: dict[str, str] = parse_args(args_list)
-    run_pipline(args)
-    # try:
-    #     args_list: list[str] = read_args(required_args)
-    #     args: dict[str, str] = parse_args(args_list)
-    #     run_pipline(args)
-    # except Exception as e:
-    #     logger.error("ERROR: %s", e)
+    try:
+        args_list: list[str] = read_args(required_args)
+        args: dict[str, str] = parse_args(args_list)
+        run_pipline(args)
+    except Exception as e:
+        logger.error("ERROR: %s", e)
