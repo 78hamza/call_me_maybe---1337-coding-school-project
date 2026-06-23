@@ -35,8 +35,8 @@ def read_args(required_args: list[str]) -> list[str]:
 
     for i in range(1, len(sys.argv)):
         arg = sys.argv[i]
-        if i % 2 == 0 and arg not in required_args:
-            logger.error("Argument %r is missing", arg)
+        # if i % 2 == 0 and arg not in required_args:
+        #     logger.error("Argument %r is missing", arg)
         res.append(arg)
 
     return res
