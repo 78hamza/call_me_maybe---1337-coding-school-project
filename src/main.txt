@@ -1,0 +1,42 @@
+What __main__.py IS
+It's the entry point — the file that runs when someone does uv run python -m src. It's the thin top layer that: reads command-line arguments, sets up logging, kicks off the pipeline, writes the output, and exits with a status code. It does no real work itself — it orchestrates the pipeline you already built.
+The CLI arguments (your main question)
+The spec says: uv run python -m src [--functions_definition F] [--input I] [--output O]
+Three optional arguments, each with a default:
+
+--functions_definition → path to functions_definition.json (the available functions). Default: something like data/input/functions_definition.json.
+--input → path to the prompts file (the natural-language requests to process). Default: the input prompts file in data/input/.
+--output → where to write results. Default: data/output/function_calling_results.json.
+
+So input = the prompts to process, output = where the results go. They're separate files: read from input, write to output.
+You use Python's argparse module for this. Each argument is optional (has a default), so the program runs with zero arguments using the defaults, or the user can override any of them.
+What argparse gives you
+You create a parser, add the three arguments (each with a --name, a default, and a help string), then call parse_args(). It returns an object where args.functions_definition, args.input, args.output hold the values (either the user's or the defaults).
+The responsibilities of __main__.py, in order
+1. Parse arguments. Set up argparse with the three flags and their defaults. Get the paths.
+2. Configure logging — ONCE. This is the place logging.basicConfig(...) goes (you learned this — configure once at the entry point, every module's logger obeys). Set the level (INFO normally, maybe a --debug flag for DEBUG).
+3. Instantiate the model. Create the Small_LLM_Model once. This is the expensive load. Get the vocab path from it.
+4. Run the pipeline. Call your function_calling_generation(llm, vocab_path, functions_path, input_path) → get the list of FunctionCalls.
+5. Write the output. Call write_output_result(results, output_path).
+6. Exit with a status code. Exit 0 on success, exit 1 on failure. This matters for scripts/graders that check the exit code.
+The never-crash wrapper
+The whole thing should be wrapped so that if something catastrophic happens (model won't load, file missing), you log it and exit 1 rather than dumping a raw traceback. A top-level try/except around the main logic:
+
+success → exit 0
+caught failure → log the error, exit 1
+
+This is different from the per-prompt try/except in the pipeline. That one isolates individual prompts. This one catches whole-program failures (model load, missing files).
+The if __name__ == "__main__": part
+Since it's run as python -m src, the file needs the standard guard. Often you write a main() function that does steps 1-6 and returns an exit code, then:
+if __name__ == "__main__":
+    sys.exit(main())
+(That's the structure, not the answer — you write main.)
+The things to figure out yourself
+
+How does argparse add an optional argument with a default? (Look up add_argument — what parameters set the flag name, the default value, the help text?)
+Where exactly does logging.basicConfig go so it runs before any logging happens? (First thing in main, before you create the model.)
+What's the right way to exit with a code? (sys.exit(0) / sys.exit(1), or return an int from main and sys.exit(main()).)
+What should the defaults be for the three paths? (Match the spec: data/input/... and data/output/function_calling_results.json.)
+
+One subtlety about python -m src
+Running python -m src executes src/__main__.py. So your imports inside it (from pipeline import ...) and the way you reference paths need to work when invoked as a module. Test it with the actual uv run python -m src command, not just python __main__.py, because the import resolution differs.
