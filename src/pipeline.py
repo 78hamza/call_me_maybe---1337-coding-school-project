@@ -13,15 +13,14 @@ Its only responsabilities:
     5. write function_calling_results.json
 """
 
-import os
 from vocabulary import Vocabulary
 from models import FunctionCall, FunctionDefinition
 from llm_sdk import Small_LLM_Model
 from generator import FunctionCallGenerator
+
+
+import os
 import logging
-from typing import Any
-
-
 import json
 
 
@@ -134,14 +133,21 @@ def function_calling_generation(
     return res
 
 
-def find_file(filename, search_root="."):
+def find_file(filename: str, search_root: str = ".") -> str | None:
+    """find the current file path in the search root
+
+    Args:
+        filename (str) : the file name
+        search_root (str): the start searching point
+    """
     for dirpath, dirnames, filenames in os.walk(search_root):
         if filename in filenames:
             return os.path.join(dirpath, filename)
     return None
 
 
-def write_output_result(func_calling: list[FunctionCall], output_path: str) -> None:
+def write_output_result(func_calling: list[FunctionCall],
+                        output_path: str) -> None:
     """Wrtie the final `function_calling_results.json`
 
     Args:
@@ -158,30 +164,6 @@ def write_output_result(func_calling: list[FunctionCall], output_path: str) -> N
 
         res.append(raw)
 
-    # let's dump the dict objet into the ouput file
+    # dump the dict objet into the ouput file
     with open(output_path, 'w') as f:
         json.dump(res, f, indent=4)
-
-
-
-def experi():
-    path = find_file("functions_definition.json")
-    calling_path = find_file("function_calling_tests.json")
-    llm = Small_LLM_Model()
-    vocab_path = get_vocab_path(llm)
-    output_file = "output_result.json"
-    # res = load_function_definition(path)
-
-    # for fn in res:
-    #     print(fn.name, fn.description, fn.parameters, fn.returns)
-
-
-    res = function_calling_generation(llm, vocab_path, path, calling_path)
-
-    # for i in res:
-    #     print(i.prompt, ' | ', i.name, ' | ', i.parameters, ' | ')
-
-    write_output_result(res, output_file)
-
-
-experi()
