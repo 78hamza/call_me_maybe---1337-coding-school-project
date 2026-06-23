@@ -72,14 +72,14 @@ def run_pipline(args_mapped: dict[str, str]) -> None:
     llm = Small_LLM_Model()
 
     fn_def_path: str | None = find_file(
-        args_mapped.get('-functions_definition.json')
+        args_mapped.get('-functions_definition'),
+        search_root="src/data"
         )
     input_file: str | None = find_file(
-        args_mapped.get('-input')
+        args_mapped.get('-input'),
+        search_root="src/data"
     )
-    output: str | None = find_file(
-        args_mapped.get('-output')
-    )
+    output: str | None = args_mapped.get('-output')
     vocab_path: str = get_vocab_path(llm)
     res: list[FunctionCall] = function_calling_generation(
         llm,
@@ -102,3 +102,9 @@ if __name__ == "__main__":
     args_list: list[str] = read_args(required_args)
     args: dict[str, str] = parse_args(args_list)
     run_pipline(args)
+    # try:
+    #     args_list: list[str] = read_args(required_args)
+    #     args: dict[str, str] = parse_args(args_list)
+    #     run_pipline(args)
+    # except Exception as e:
+    #     logger.error("ERROR: %s", e)

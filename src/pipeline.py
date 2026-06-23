@@ -169,6 +169,6 @@ def write_output_result(func_calling: list[FunctionCall],
         res.append(raw)
 
     # dump the dict objet into the ouput file
-    os.makedirs(os.path.dirname("output"), exist_ok=True)
+    os.makedirs(os.path.dirname(output_path), exist_ok=True)
     with open(output_path, 'w') as f:
         json.dump(res, f, indent=4)
