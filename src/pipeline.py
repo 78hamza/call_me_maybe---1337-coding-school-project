@@ -22,6 +22,7 @@ from generator import FunctionCallGenerator
 import os
 import logging
 import json
+from typing import Any
 
 
 logger = logging.getLogger(__name__)
@@ -92,8 +93,8 @@ def load_prompt(file_path: str) -> list[str]:
 
     if not res:
         logger.warning(
-            "the %r is empty! please check the file is contains prompts",
-            res
+            "Check the file %r content",
+            file_path
             )
 
     return res
@@ -125,10 +126,13 @@ def function_calling_generation(
     )
 
     prompts = load_prompt(prompt_file_path)
-    for p in prompts:
-        fn_calling = generator.generate(p)
-        res.append(fn_calling)
-        logger.info("Prompt %s generated", p)
+    try:
+        for p in prompts:
+            fn_calling = generator.generate(p)
+            res.append(fn_calling)
+            logger.info("Prompt %s generated", p)
+    except Exception as e:
+        logger.error("Failed on prompt %r : %s", p, e)
 
     return res
 
@@ -154,10 +158,10 @@ def write_output_result(func_calling: list[FunctionCall],
         func_calling (list[FunctionCall]): list of FunctionCall objects
         output_path: the path of the output file
     """
-    res: list[dict[str, str]] = []
+    res: list[dict[str, Any]] = []
 
     for i in func_calling:
-        raw: dict[str, str] = {}
+        raw: dict[str, Any] = {}
         raw["prompt"] = i.prompt
         raw["name"] = i.name
         raw["parameters"] = i.parameters
@@ -165,5 +169,6 @@ def write_output_result(func_calling: list[FunctionCall],
         res.append(raw)
 
     # dump the dict objet into the ouput file
+    os.makedirs(os.path.dirname("output"), exist_ok=True)
     with open(output_path, 'w') as f:
         json.dump(res, f, indent=4)
