@@ -100,9 +100,9 @@ def run_pipline(args_mapped: dict[str, str]) -> None:
 if __name__ == "__main__":
     logging.basicConfig(filename='call_Me_Maybe_Logs.log',
                         level=logging.INFO,
-                        format="%(asctime)s - %(filename)s - %(levelname)s")
+                        format="%(asctime)s - %(filename)s - %(levelname)s - %(message)s")
     required_args = [
-        "-functions_definition ",
+        "-functions_definition",
         "-input",
         "-output"
     ]
