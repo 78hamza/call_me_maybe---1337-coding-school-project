@@ -39,10 +39,10 @@ def read_args(required_flags: list[str]) -> list[str]:
         if arg in required_flags:
             seen.append(arg)
         res.append(arg)
-    seen = set(seen)
-    for flag in seen:
-        if flag not in required_flags:
-            logger.error("Missing flag %s", flag)
+
+    for flag in required_flags:
+        if flag not in seen:
+            raise ValueError(f"Missing flag {flag}")
     return res
 
 
