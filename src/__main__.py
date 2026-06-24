@@ -4,11 +4,11 @@ from collections import deque
 
 
 from llm_sdk import Small_LLM_Model
-from pipeline import (load_function_definition, find_file,
+from pipeline import (find_file,
                       function_calling_generation,
                       write_output_result,
                       get_vocab_path)
-from models import FunctionDefinition, FunctionCall
+from models import FunctionCall
 
 
 logger = logging.getLogger(__name__)
@@ -98,9 +98,10 @@ def run_pipline(args_mapped: dict[str, str]) -> None:
 
 
 if __name__ == "__main__":
+    format_log = "%(asctime)s - %(filename)s - %(levelname)s - %(message)s"
     logging.basicConfig(filename='call_Me_Maybe_Logs.log',
                         level=logging.INFO,
-                        format="%(asctime)s - %(filename)s - %(levelname)s - %(message)s")
+                        format=format_log)
     required_args = [
         "-functions_definition",
         "-input",
