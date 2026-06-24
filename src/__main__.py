@@ -98,6 +98,9 @@ def run_pipline(args_mapped: dict[str, str]) -> None:
 
 
 if __name__ == "__main__":
+    logging.basicConfig(filename='call_Me_Maybe_Logs.log',
+                        level=logging.INFO,
+                        format="%(asctime)s - %(filename)s - %(levelname)s")
     required_args = [
         "-functions_definition ",
         "-input",
@@ -107,5 +110,7 @@ if __name__ == "__main__":
         args_list: list[str] = read_args(required_args)
         args: dict[str, str] = parse_args(args_list)
         run_pipline(args)
+        sys.exit(0)
     except Exception as e:
         logger.error("ERROR: %s", e)
+        sys.exit(1)
