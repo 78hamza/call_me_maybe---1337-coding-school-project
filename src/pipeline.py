@@ -13,10 +13,10 @@ Its only responsabilities:
     5. write function_calling_results.json
 """
 
-from vocabulary import Vocabulary
-from models import FunctionCall, FunctionDefinition
+from src.vocabulary import Vocabulary
+from src.models import FunctionCall, FunctionDefinition
 from llm_sdk import Small_LLM_Model
-from generator import FunctionCallGenerator
+from src.generator import FunctionCallGenerator
 
 
 import os

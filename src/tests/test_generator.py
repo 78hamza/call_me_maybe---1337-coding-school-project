@@ -10,8 +10,8 @@ def test_select_functions():
     vocab_path = llm.get_path_to_vocab_file()
     vocab = Vocabulary(vocab_path)
     prompts = load_prompt("src/data/input/function_calling_tests.json")
-    func_caller = FunctionCallGenerator(llm, vocab)
     fn_def = load_function_definition("src/data/input/functions_definition.json")
+    func_caller = FunctionCallGenerator(llm, vocab, fn_def)
     res_fun = []
     for p in prompts:
         selected = func_caller.select_function(p)
