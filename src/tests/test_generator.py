@@ -25,7 +25,11 @@ def test_select_functions():
     #     json.dump(ready_to_dump, f, indent=4)
 
     func_caller = FunctionCallGenerator(llm, vocab)
+
+    prompts = load_prompt("src/data/input/function_calling_tests.json")
+
     fn_def = load_function_definition("src/data/input/functions_definition.json")
+    func_caller = FunctionCallGenerator(llm, vocab, fn_def)
     res_fun = []
 
     expected_fn: list[dict[str, str]] = {}
@@ -36,7 +40,7 @@ def test_select_functions():
     for p in prompts:
         selected = func_caller.select_function(p)
         res_fun.append(selected)
-        
+
 
 
     for k,v  in expected_fn.items():
