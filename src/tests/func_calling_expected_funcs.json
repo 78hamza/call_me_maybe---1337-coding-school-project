@@ -1,0 +1,46 @@
+[
+    {
+        "prompt": "What is the sum of 2 and 3?",
+        "expected_function": null
+    },
+    {
+        "prompt": "What is the sum of 265 and 345?",
+        "expected_function": "fn_add_numbers"
+    },
+    {
+        "prompt": "Greet shrek",
+        "expected_function": "fn_greet"
+    },
+    {
+        "prompt": "Greet john",
+        "expected_function": "fn_greet"
+    },
+    {
+        "prompt": "Reverse the string 'hello'",
+        "expected_function": "fn_reverse_string"
+    },
+    {
+        "prompt": "Reverse the string 'world'",
+        "expected_function": "fn_reverse_string"
+    },
+    {
+        "prompt": "What is the square root of 16?",
+        "expected_function": "fn_get_square_root"
+    },
+    {
+        "prompt": "Calculate the square root of 144",
+        "expected_function": "fn_get_square_root"
+    },
+    {
+        "prompt": "Replace all numbers in \"Hello 34 I'm 233 years old\" with NUMBERS",
+        "expected_function": "fn_substitute_string_with_regex"
+    },
+    {
+        "prompt": "Replace all vowels in 'Programming is fun' with asterisks",
+        "expected_function": "fn_substitute_string_with_regex"
+    },
+    {
+        "prompt": "Substitute the word 'cat' with 'dog' in 'The cat sat on the mat with another cat'",
+        "expected_function": "fn_substitute_string_with_regex"
+    }
+]
