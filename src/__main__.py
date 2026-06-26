@@ -77,11 +77,11 @@ def run_pipline(args_mapped: dict[str, str]) -> None:
 
     fn_def_path: str | None = find_file(
         args_mapped.get('-functions_definition'),
-        search_root="src/data"
+        search_root="."
         )
     input_file: str | None = find_file(
         args_mapped.get('-input'),
-        search_root="src/data"
+        search_root="."
     )
     output: str | None = args_mapped.get('-output')
     vocab_path: str = get_vocab_path(llm)
