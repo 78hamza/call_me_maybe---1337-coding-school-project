@@ -26,25 +26,20 @@ def test_select_functions():
 
     func_caller = FunctionCallGenerator(llm, vocab)
 
-    prompts = load_prompt("src/data/input/function_calling_tests.json")
+    # prompts = load_prompt("src/data/input/function_calling_tests.json")
 
     fn_def = load_function_definition("src/data/input/functions_definition.json")
     func_caller = FunctionCallGenerator(llm, vocab, fn_def)
-    res_fun = []
+    # res_fun = []
 
     expected_fn: list[dict[str, str]] = {}
 
     with open('src/tests/func_calling_expected_funcs.json', 'r') as f:
         expected_fn = json.load(f)
 
-    for p in prompts:
-        selected = func_caller.select_function(p)
-        res_fun.append(selected)
-
-
-
-    for k,v  in expected_fn.items():
-        assert
+    for i in expected_fn:
+        selected_fun = func_caller.select_function(i.get('prompt'))
+        assert selected_fun.name is i.get('func_calling_expected_funcs.json')
 
 
 def test_funcCall_generation():

@@ -21,7 +21,7 @@
     },
     {
         "prompt": "Reverse the string 'world'",
-        "expected_function": "fn_reverse_string"
+        "c": "fn_reverse_string"
     },
     {
         "prompt": "What is the square root of 16?",
