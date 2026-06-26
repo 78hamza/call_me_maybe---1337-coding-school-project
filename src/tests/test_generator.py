@@ -24,11 +24,12 @@ def test_select_functions():
     # with open("src/tests/func_calling_expected_funcs.json", 'w') as f:
     #     json.dump(ready_to_dump, f, indent=4)
 
-    func_caller = FunctionCallGenerator(llm, vocab)
+    fn_def = load_function_definition("src/data/input/functions_definition.json")
+
+    func_caller = FunctionCallGenerator(llm, vocab, fn_def)
 
     # prompts = load_prompt("src/data/input/function_calling_tests.json")
 
-    fn_def = load_function_definition("src/data/input/functions_definition.json")
     func_caller = FunctionCallGenerator(llm, vocab, fn_def)
     # res_fun = []
 
