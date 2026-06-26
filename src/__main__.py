@@ -75,15 +75,9 @@ def run_pipline(args_mapped: dict[str, str]) -> None:
     """
     llm = Small_LLM_Model()
 
-    fn_def_path: str | None = find_file(
-        args_mapped.get('-functions_definition'),
-        search_root="."
-        )
-    input_file: str | None = find_file(
-        args_mapped.get('-input'),
-        search_root="."
-    )
-    output: str | None = args_mapped.get('-output')
+    fn_def_path: str = args_mapped.get('-functions_definition', '')
+    input_file: str = args_mapped.get('-input', '')
+    output: str = args_mapped.get('-output', '')
     vocab_path: str = get_vocab_path(llm)
     res: list[FunctionCall] = function_calling_generation(
         llm,
