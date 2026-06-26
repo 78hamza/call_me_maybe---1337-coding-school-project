@@ -1,7 +1,7 @@
 [
     {
         "prompt": "What is the sum of 2 and 3?",
-        "expected_function": null
+        "expected_function": "fn_add_numbers"
     },
     {
         "prompt": "What is the sum of 265 and 345?",
@@ -21,7 +21,7 @@
     },
     {
         "prompt": "Reverse the string 'world'",
-        "c": "fn_reverse_string"
+        "expected_function": "fn_reverse_string"
     },
     {
         "prompt": "What is the square root of 16?",

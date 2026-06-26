@@ -28,9 +28,7 @@ def test_select_functions():
 
     func_caller = FunctionCallGenerator(llm, vocab, fn_def)
 
-    # prompts = load_prompt("src/data/input/function_calling_tests.json")
-
-    func_caller = FunctionCallGenerator(llm, vocab, fn_def)
+    # prompts = load_prompt("src/data/input/function_calling_tests.json"
     # res_fun = []
 
     expected_fn: list[dict[str, str]] = {}
@@ -40,7 +38,7 @@ def test_select_functions():
 
     for i in expected_fn:
         selected_fun = func_caller.select_function(i.get('prompt'))
-        assert selected_fun.name is i.get('func_calling_expected_funcs.json')
+        assert selected_fun.name == i.get('expected_function')
 
 
 def test_funcCall_generation():
