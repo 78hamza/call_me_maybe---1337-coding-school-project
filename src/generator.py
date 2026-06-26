@@ -31,9 +31,9 @@ import numpy as np
 
 
 from llm_sdk import Small_LLM_Model
-from models import FunctionDefinition, FunctionCall
-from vocabulary import Vocabulary
-from constrained_decoder import GenerationState, ConstrainedDecoder
+from src.models import FunctionDefinition, FunctionCall
+from src.vocabulary import Vocabulary
+from src.constrained_decoder import GenerationState, ConstrainedDecoder
 
 
 logger = logging.getLogger(__name__)
