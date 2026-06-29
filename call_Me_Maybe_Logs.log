@@ -80,3 +80,52 @@
 2026-06-26 15:04:00,528 - _client.py - INFO - HTTP Request: HEAD https://huggingface.co/Qwen/Qwen3-0.6B/resolve/main/vocab.json "HTTP/1.1 307 Temporary Redirect"
 2026-06-26 15:04:00,553 - _client.py - INFO - HTTP Request: HEAD https://huggingface.co/api/resolve-cache/models/Qwen/Qwen3-0.6B/c1899de289a04d12100db370d81485cdf75e47ca/vocab.json "HTTP/1.1 200 OK"
 2026-06-26 15:04:00,739 - __main__.py - ERROR - ERROR: The file path field is invalid !
+2026-06-26 15:10:05,206 - _client.py - INFO - HTTP Request: HEAD https://huggingface.co/Qwen/Qwen3-0.6B/resolve/main/config.json "HTTP/1.1 307 Temporary Redirect"
+2026-06-26 15:10:05,225 - _client.py - INFO - HTTP Request: HEAD https://huggingface.co/api/resolve-cache/models/Qwen/Qwen3-0.6B/c1899de289a04d12100db370d81485cdf75e47ca/config.json "HTTP/1.1 200 OK"
+2026-06-26 15:10:05,367 - _client.py - INFO - HTTP Request: HEAD https://huggingface.co/Qwen/Qwen3-0.6B/resolve/main/tokenizer_config.json "HTTP/1.1 307 Temporary Redirect"
+2026-06-26 15:10:05,387 - _client.py - INFO - HTTP Request: HEAD https://huggingface.co/api/resolve-cache/models/Qwen/Qwen3-0.6B/c1899de289a04d12100db370d81485cdf75e47ca/tokenizer_config.json "HTTP/1.1 200 OK"
+2026-06-26 15:10:05,528 - _client.py - INFO - HTTP Request: GET https://huggingface.co/api/models/Qwen/Qwen3-0.6B/tree/main/additional_chat_templates?recursive=false&expand=false "HTTP/1.1 404 Not Found"
+2026-06-26 15:10:05,678 - _client.py - INFO - HTTP Request: GET https://huggingface.co/api/models/Qwen/Qwen3-0.6B/tree/main?recursive=true&expand=false "HTTP/1.1 200 OK"
+2026-06-26 15:10:06,396 - _client.py - INFO - HTTP Request: GET https://huggingface.co/api/models/Qwen/Qwen3-0.6B "HTTP/1.1 200 OK"
+2026-06-26 15:10:06,602 - _client.py - INFO - HTTP Request: HEAD https://huggingface.co/Qwen/Qwen3-0.6B/resolve/main/config.json "HTTP/1.1 307 Temporary Redirect"
+2026-06-26 15:10:06,602 - _http.py - WARNING - Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+2026-06-26 15:10:06,621 - _client.py - INFO - HTTP Request: HEAD https://huggingface.co/api/resolve-cache/models/Qwen/Qwen3-0.6B/c1899de289a04d12100db370d81485cdf75e47ca/config.json "HTTP/1.1 200 OK"
+2026-06-26 15:10:09,693 - _client.py - INFO - HTTP Request: HEAD https://huggingface.co/Qwen/Qwen3-0.6B/resolve/main/generation_config.json "HTTP/1.1 307 Temporary Redirect"
+2026-06-26 15:10:09,762 - _client.py - INFO - HTTP Request: HEAD https://huggingface.co/api/resolve-cache/models/Qwen/Qwen3-0.6B/c1899de289a04d12100db370d81485cdf75e47ca/generation_config.json "HTTP/1.1 200 OK"
+2026-06-26 15:10:09,899 - _client.py - INFO - HTTP Request: HEAD https://huggingface.co/Qwen/Qwen3-0.6B/resolve/main/custom_generate/generate.py "HTTP/1.1 404 Not Found"
+2026-06-26 15:10:10,102 - _client.py - INFO - HTTP Request: HEAD https://huggingface.co/Qwen/Qwen3-0.6B/resolve/main/vocab.json "HTTP/1.1 307 Temporary Redirect"
+2026-06-26 15:10:10,122 - _client.py - INFO - HTTP Request: HEAD https://huggingface.co/api/resolve-cache/models/Qwen/Qwen3-0.6B/c1899de289a04d12100db370d81485cdf75e47ca/vocab.json "HTTP/1.1 200 OK"
+2026-06-26 15:10:13,045 - generator.py - INFO - Selected 'fn_add_numbers' for prompt 'What is the sum of 2 and 3?'
+2026-06-26 15:10:13,045 - generator.py - INFO - Prompt 'What is the sum of 2 and 3?' -> fn_add_numbers
+2026-06-26 15:10:31,316 - pipeline.py - INFO - Prompt What is the sum of 2 and 3? generated
+2026-06-26 15:10:34,525 - generator.py - INFO - Selected 'fn_add_numbers' for prompt 'What is the sum of 265 and 345?'
+2026-06-26 15:10:34,525 - generator.py - INFO - Prompt 'What is the sum of 265 and 345?' -> fn_add_numbers
+2026-06-26 15:10:58,888 - pipeline.py - INFO - Prompt What is the sum of 265 and 345? generated
+2026-06-26 15:11:02,735 - generator.py - INFO - Selected 'fn_greet' for prompt 'Greet shrek'
+2026-06-26 15:11:02,735 - generator.py - INFO - Prompt 'Greet shrek' -> fn_greet
+2026-06-26 15:11:21,133 - pipeline.py - INFO - Prompt Greet shrek generated
+2026-06-26 15:11:24,949 - generator.py - INFO - Selected 'fn_greet' for prompt 'Greet john'
+2026-06-26 15:11:24,949 - generator.py - INFO - Prompt 'Greet john' -> fn_greet
+2026-06-26 15:11:40,365 - pipeline.py - INFO - Prompt Greet john generated
+2026-06-26 15:11:43,297 - generator.py - INFO - Selected 'fn_reverse_string' for prompt "Reverse the string 'hello'"
+2026-06-26 15:11:43,297 - generator.py - INFO - Prompt "Reverse the string 'hello'" -> fn_reverse_string
+2026-06-26 15:11:58,005 - pipeline.py - INFO - Prompt Reverse the string 'hello' generated
+2026-06-26 15:12:00,938 - generator.py - INFO - Selected 'fn_reverse_string' for prompt "Reverse the string 'world'"
+2026-06-26 15:12:00,938 - generator.py - INFO - Prompt "Reverse the string 'world'" -> fn_reverse_string
+2026-06-26 15:12:15,803 - pipeline.py - INFO - Prompt Reverse the string 'world' generated
+2026-06-26 15:12:18,943 - generator.py - INFO - Selected 'fn_get_square_root' for prompt 'What is the square root of 16?'
+2026-06-26 15:12:18,943 - generator.py - INFO - Prompt 'What is the square root of 16?' -> fn_get_square_root
+2026-06-26 15:12:35,468 - pipeline.py - INFO - Prompt What is the square root of 16? generated
+2026-06-26 15:12:39,284 - generator.py - INFO - Selected 'fn_get_square_root' for prompt 'Calculate the square root of 144'
+2026-06-26 15:12:39,284 - generator.py - INFO - Prompt 'Calculate the square root of 144' -> fn_get_square_root
+2026-06-26 15:12:56,618 - pipeline.py - INFO - Prompt Calculate the square root of 144 generated
+2026-06-26 15:13:00,029 - generator.py - INFO - Selected 'fn_substitute_string_with_regex' for prompt 'Replace all numbers in "Hello 34 I\'m 233 years old" with NUMBERS'
+2026-06-26 15:13:00,029 - generator.py - INFO - Prompt 'Replace all numbers in "Hello 34 I\'m 233 years old" with NUMBERS' -> fn_substitute_string_with_regex
+2026-06-26 15:14:01,905 - pipeline.py - INFO - Prompt Replace all numbers in "Hello 34 I'm 233 years old" with NUMBERS generated
+2026-06-26 15:14:05,201 - generator.py - INFO - Selected 'fn_substitute_string_with_regex' for prompt "Replace all vowels in 'Programming is fun' with asterisks"
+2026-06-26 15:14:05,202 - generator.py - INFO - Prompt "Replace all vowels in 'Programming is fun' with asterisks" -> fn_substitute_string_with_regex
+2026-06-26 15:14:55,716 - pipeline.py - INFO - Prompt Replace all vowels in 'Programming is fun' with asterisks generated
+2026-06-26 15:14:59,134 - generator.py - INFO - Selected 'fn_substitute_string_with_regex' for prompt "Substitute the word 'cat' with 'dog' in 'The cat sat on the mat with another cat'"
+2026-06-26 15:14:59,134 - generator.py - INFO - Prompt "Substitute the word 'cat' with 'dog' in 'The cat sat on the mat with another cat'" -> fn_substitute_string_with_regex
+2026-06-26 15:16:45,543 - pipeline.py - INFO - Prompt Substitute the word 'cat' with 'dog' in 'The cat sat on the mat with another cat' generated
+2026-06-26 15:16:45,558 - __main__.py - INFO - The file 'src/data/output/function_calling_results.json' is ready in 'src/data/output/function_calling_results.json'
