@@ -282,6 +282,8 @@ class FunctionCallGenerator:
         Args:
             value: the value as parsed
             type_str: the declared type
+        Returns:
+            value casted.
         """
         try:
             if type_str == "string":
