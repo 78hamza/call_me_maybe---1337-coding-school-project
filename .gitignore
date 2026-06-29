@@ -9,7 +9,3 @@ src/data/output/
 call_Me_Maybe_Logs.log
 # Virtual environments
 .venv
-
-# removed before pushing
-llm_sdk
-results
