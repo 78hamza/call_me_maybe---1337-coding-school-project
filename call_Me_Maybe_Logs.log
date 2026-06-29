@@ -129,3 +129,4 @@
 2026-06-26 15:14:59,134 - generator.py - INFO - Prompt "Substitute the word 'cat' with 'dog' in 'The cat sat on the mat with another cat'" -> fn_substitute_string_with_regex
 2026-06-26 15:16:45,543 - pipeline.py - INFO - Prompt Substitute the word 'cat' with 'dog' in 'The cat sat on the mat with another cat' generated
 2026-06-26 15:16:45,558 - __main__.py - INFO - The file 'src/data/output/function_calling_results.json' is ready in 'src/data/output/function_calling_results.json'
+2026-06-30 00:29:20,665 - __main__.py - ERROR - ERROR: Missing flag -functions_definition
