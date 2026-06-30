@@ -11,9 +11,6 @@ run:
 	@echo "Program running ..."
 	uv run python -m src -functions_definition $(FN_DEF) -input $(INPUT) -output $(OUTPUT)
 
-debug:
-	uv run python -m pdb -m src --debug
-
 clean:
 	find . -type d -name "__pycache__" -exec rm -rf {} + 2>/dev/null || true
 	find . -type d -name ".mypy_cache" -exec rm -rf {} + 2>/dev/null || true
