@@ -1,10 +1,15 @@
+FN_DEF = "src/data/input/functions_definition.json"
+INPUT = "src/data/input/function_calling_tests.json"
+OUTPUT = "src/data/output/function_calling_results.json"
+
 .PHONY: install run debug clean lint lint-strict test
 
 install:
 	uv sync
 
 run:
-	uv run python -m src
+	@echo "Program running ..."
+	uv run python -m src -functions_definition $(FN_DEF) -input $(INPUT) -output $(OUTPUT)
 
 debug:
 	uv run python -m pdb -m src --debug
@@ -31,4 +36,4 @@ lint-strict:
 	uv run mypy . --strict
 
 test:
-	uv run pytest tests/ -v
+	uv run pytest -v src/tests/
