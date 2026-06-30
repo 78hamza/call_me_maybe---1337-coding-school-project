@@ -14,10 +14,6 @@ from src.models import FunctionCall
 logger = logging.getLogger(__name__)
 
 
-def check_flag(flag: str) -> bool:
-    return flag.startswith('-')
-
-
 def read_args(required_flags: list[str]) -> list[str]:
     """Reads the argument from the input, and checking them with
     the required arguments.
