@@ -34,8 +34,8 @@ lint:
 
 lint-strict:
 	@echo "Strict lint running ..."
-	@uv run flake8 .
-	@uv run mypy . --strict
+	@uv run flake8 src/
+	@uv run mypy src/ --strict
 	@echo "Strict lint done."
 
 test:
