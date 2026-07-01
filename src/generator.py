@@ -30,7 +30,7 @@ from typing import Any
 import numpy as np
 
 
-from llm_sdk import Small_LLM_Model
+from llm_sdk.llm_sdk import Small_LLM_Model
 from src.models import FunctionDefinition, FunctionCall
 from src.vocabulary import Vocabulary
 from src.constrained_decoder import GenerationState, ConstrainedDecoder

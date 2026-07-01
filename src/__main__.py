@@ -3,11 +3,10 @@ import logging
 from collections import deque
 
 
-from llm_sdk import Small_LLM_Model
-from src.pipeline import (find_file,
-                      function_calling_generation,
-                      write_output_result,
-                      get_vocab_path)
+from llm_sdk.llm_sdk import Small_LLM_Model
+from src.pipeline import (function_calling_generation,
+                          write_output_result,
+                          get_vocab_path)
 from src.models import FunctionCall
 
 

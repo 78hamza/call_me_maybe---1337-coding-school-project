@@ -15,7 +15,7 @@ Its only responsabilities:
 
 from src.vocabulary import Vocabulary
 from src.models import FunctionCall, FunctionDefinition
-from llm_sdk import Small_LLM_Model
+from llm_sdk.llm_sdk import Small_LLM_Model
 from src.generator import FunctionCallGenerator
 
 
