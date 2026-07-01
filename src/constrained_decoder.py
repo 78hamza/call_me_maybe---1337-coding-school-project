@@ -418,7 +418,7 @@ class ConstrainedDecoder:
         self,
         logits: NDArray[np.float32],
         valid_token_ids: list[int],
-    ) -> np.ndarray:
+    ) -> NDArray[np.float32]:
         masked = np.full_like(logits, fill_value=-np.inf)
         valid = np.array(valid_token_ids, dtype=np.int64)
         valid = valid[valid < len(masked)]

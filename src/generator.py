@@ -28,6 +28,7 @@ import logging
 from typing import Any
 
 import numpy as np
+from numpy.typing import NDArray
 
 
 from llm_sdk.llm_sdk import Small_LLM_Model
@@ -117,7 +118,7 @@ class FunctionCallGenerator:
         input_ids = self.llm.encode(text)
         return list(input_ids[0].tolist())
 
-    def _next_token_logits(self, input_ids: list[int]) -> np.ndarray:
+    def _next_token_logits(self, input_ids: list[int]) -> NDArray[np.float32]:
         """Run one LLM forward pass and return the next-token logits.
 
         The SDK is already returns a list[float] sliced to the last position
