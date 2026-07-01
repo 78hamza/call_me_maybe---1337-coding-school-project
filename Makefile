@@ -10,27 +10,33 @@ install:
 run:
 	@echo "Program running ..."
 	uv run python -m src -functions_definition $(FN_DEF) -input $(INPUT) -output $(OUTPUT)
+	@echo "Program done."
 
 clean:
-	find . -type d -name "__pycache__" -exec rm -rf {} + 2>/dev/null || true
-	find . -type d -name ".mypy_cache" -exec rm -rf {} + 2>/dev/null || true
-	find . -type d -name ".pytest_cache" -exec rm -rf {} + 2>/dev/null || true
-	find . -type d -name "*.egg-info"  -exec rm -rf {} + 2>/dev/null || true
-	find . -type f -name "*.pyc"       -delete 2>/dev/null || true
-	@echo "clean done."
+	@echo "Cleaning ..."
+	@find . -type d -name "__pycache__" -exec rm -rf {} + 2>/dev/null || true
+	@find . -type d -name ".mypy_cache" -exec rm -rf {} + 2>/dev/null || true
+	@find . -type d -name ".pytest_cache" -exec rm -rf {} + 2>/dev/null || true
+	@find . -type d -name "*.egg-info"  -exec rm -rf {} + 2>/dev/null || true
+	@find . -type f -name "*.pyc"       -delete 2>/dev/null || true
+	@echo "Clean done."
 
 lint:
-	uv run flake8 src/
-	uv run mypy src/ \
+	@echo "lint running ..."
+	@uv run flake8 src/
+	@uv run mypy src/ \
 		--warn-return-any \
 		--warn-unused-ignores \
 		--ignore-missing-imports \
 		--disallow-untyped-defs \
 		--check-untyped-defs
+	@echo "lint done."
 
 lint-strict:
-	uv run flake8 .
-	uv run mypy . --strict
+	@echo "Strict lint running ..."
+	@uv run flake8 .
+	@uv run mypy . --strict
+	@echo "Strict lint done."
 
 test:
 	uv run pytest -v src/tests/
