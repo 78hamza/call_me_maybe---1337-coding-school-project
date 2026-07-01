@@ -72,7 +72,7 @@ class GenerationState:
             return params[self.param_index]
         return None
 
-    def is_done(self):
+    def is_done(self) -> bool:
         return self.phase == "DONE"
 
     def advance(self, token_str: str) -> None:

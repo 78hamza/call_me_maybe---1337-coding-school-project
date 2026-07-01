@@ -36,21 +36,21 @@ def small_vocab() -> Vocabulary:
     return vocab
 
 
-def test_get_ids_starting_with(small_vocab):
+def test_get_ids_starting_with(small_vocab: Vocabulary) -> None:
     assert sorted(small_vocab.get_ids_starting_with('{')) == [90, 314, 5212]
     assert small_vocab.get_ids_starting_with('?') == []
     assert sorted(small_vocab.get_ids_starting_with('n')) == [606, 829]
 
 
-def test_ids_for_exact_string(small_vocab):
+def test_ids_for_exact_string(small_vocab: Vocabulary) -> None:
     assert sorted(small_vocab.get_ids_for_exact_string('{')) == [90, 314]
     assert sorted(small_vocab.get_ids_for_exact_string('name')) == [606, 829]
 
 
-def test_get_ids_with_prefix(small_vocab):
+def test_get_ids_with_prefix(small_vocab: Vocabulary) -> None:
     result = small_vocab.get_ids_with_prefix('_add')
     assert 2891 in result
 
 
-def test_decode_ids(small_vocab):
+def test_decode_ids(small_vocab: Vocabulary) -> None:
     assert small_vocab.decode_ids([90]) == "{"

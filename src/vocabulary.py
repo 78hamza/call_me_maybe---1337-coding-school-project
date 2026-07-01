@@ -42,7 +42,7 @@ class Vocabulary:
         self.prefix_index: dict[str, list[int]] = defaultdict(list)
         self._load(vocab_path)
 
-    def _load(self, vocab_path: str):
+    def _load(self, vocab_path: str) -> None:
         """Read the JSON file and build all three indexes.
 
         Args:
