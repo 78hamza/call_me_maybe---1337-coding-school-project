@@ -15,7 +15,7 @@ run:
 build:
 	@echo "building ..."
 	@uv sync
-	@uv run pip install -e llm_sdk
+
 clean:
 	@echo "Cleaning ..."
 	@find . -type d -name "__pycache__" -exec rm -rf {} + 2>/dev/null || true
