@@ -2,7 +2,7 @@ FN_DEF = "src/data/input/functions_definition.json"
 INPUT = "src/data/input/function_calling_tests.json"
 OUTPUT = "src/data/output/function_calling_results.json"
 
-.PHONY: install run debug clean lint lint-strict test
+.PHONY: install run clean lint lint-strict test
 
 install:
 	uv sync
