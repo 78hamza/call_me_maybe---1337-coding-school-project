@@ -70,9 +70,9 @@ def run_pipline(args_mapped: dict[str, str]) -> None:
     """
     llm = Small_LLM_Model()
 
-    fn_def_path: str = args_mapped.get('-functions_definition', '')
-    input_file: str = args_mapped.get('-input', '')
-    output: str = args_mapped.get('-output', '')
+    fn_def_path: str = args_mapped.get('--functions_definition', '')
+    input_file: str = args_mapped.get('--input', '')
+    output: str = args_mapped.get('--output', '')
     vocab_path: str = get_vocab_path(llm)
     res: list[FunctionCall] = function_calling_generation(
         llm,
@@ -83,7 +83,7 @@ def run_pipline(args_mapped: dict[str, str]) -> None:
 
     write_output_result(res, output)
     logger.info("The file %r is ready in %r",
-                args_mapped.get('-output'), output)
+                args_mapped.get('--output'), output)
 
 
 if __name__ == "__main__":
@@ -91,11 +91,11 @@ if __name__ == "__main__":
     logging.basicConfig(filename='call_Me_Maybe_Logs.log',
                         level=logging.INFO,
                         format=format_log)
-    required_args = [
-        "-functions_definition",
-        "-input",
-        "-output"
-    ]
+    required_args = {
+        "--functions_definition",
+        "--input",
+        "--output"
+    }
     try:
         args_list: list[str] = read_args(required_args)
         args: dict[str, str] = parse_args(args_list)

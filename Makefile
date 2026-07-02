@@ -9,7 +9,7 @@ install:
 
 run:
 	@echo "Program running ..."
-	uv run python -m src -functions_definition $(FN_DEF) -input $(INPUT) -output $(OUTPUT)
+	uv run python -m src --functions_definition $(FN_DEF) --input $(INPUT) --output $(OUTPUT)
 	@echo "Program done."
 
 clean:
