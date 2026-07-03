@@ -13,7 +13,7 @@ from src.models import FunctionCall
 logger = logging.getLogger(__name__)
 
 
-def read_args(required_flags: list[str]) -> list[str]:
+def read_args(required_flags: set[str]) -> list[str]:
     """Reads the argument from the input, and checking them with
     the required arguments.
 
@@ -35,9 +35,6 @@ def read_args(required_flags: list[str]) -> list[str]:
             seen.append(arg)
         res.append(arg)
 
-    for flag in required_flags:
-        if flag not in seen:
-            raise ValueError(f"Missing flag {flag}")
     return res
 
 
@@ -70,9 +67,12 @@ def run_pipline(args_mapped: dict[str, str]) -> None:
     """
     llm = Small_LLM_Model()
 
-    fn_def_path: str = args_mapped.get('--functions_definition', '')
-    input_file: str = args_mapped.get('--input', '')
-    output: str = args_mapped.get('--output', '')
+    fn_def_path: str = args_mapped.get('--functions_definition',
+                    'src/data/input/functions_definition.json')
+    input_file: str = args_mapped.get('--input',
+                    'src/data/input/function_calling_tests.json')
+    output: str = args_mapped.get('--output',
+                    'src/data/output/function_calling_results.json')
     vocab_path: str = get_vocab_path(llm)
     res: list[FunctionCall] = function_calling_generation(
         llm,
@@ -91,6 +91,10 @@ if __name__ == "__main__":
     logging.basicConfig(filename='call_Me_Maybe_Logs.log',
                         level=logging.INFO,
                         format=format_log)
+
+    console = logging.StreamHandler()
+    console.setLevel(logging.ERROR)
+    logging.getLogger().addHandler(console)
     required_args = {
         "--functions_definition",
         "--input",
