@@ -4,40 +4,47 @@
 
 # Description
 
-`call_me_maybe` project is part of the 42 Common Core projects, that introducing the concept of LLMs
-and how we can controlling them, by applying the constrained decoding techniques on the llm output generation. The final result of this call_me_maybe program project is a json file, that contains a list of objects, each object with three keys: {prompt, name, parameters}.
+`call_me_maybe` is part of the 42 Common Core projects. It introduces the concept of LLMs and how we can control them by applying constrained decoding techniques to the LLM output generation. The final result of this program is a JSON file that contains a list of objects, each object with three keys: {prompt, name, parameters}.
 
 # Instructions
 
-In this project we have a Makefile file that automates all the utilisations of this `call_me_maybe` program, follow these instructions for best experience using this `call_me_maybe` project.
+This project has a Makefile that automates all usage of the `call_me_maybe` program. Follow these instructions for the best experience.
 
-### install and building:
+### Install and build:
 
-#### with make tool:
+#### with make:
 ```shell
 make install
 ```
+
 #### with uv:
 ```shell
 uv sync
 ```
 
-### Runs the prograsm:
-### with make tool:
+### Run the program:
+
+#### with make:
 ```shell
 make run
 ```
+
 #### with uv:
 ```shell
-uv run python -m src -functions_definition <functions_definition file> -input <functions_calling_example file> -output <function_calling_results file>
+uv run python -m src --functions_definition <functions_definition file> --input <function_calling_tests file> --output <function_calling_results file>
 ```
 
-### Cleans the project useless files/folders:
+All flags are optional. If omitted, the defaults are used:
+- functions definition: `src/data/input/functions_definition.json`
+- input: `src/data/input/function_calling_tests.json`
+- output: `src/data/output/function_calling_results.json`
+
+### Clean generated files/folders:
 ```shell
 make clean
 ```
 
-### Run the lint checker with mypy and flake8:
+### Run the lint checkers (mypy and flake8):
 ```shell
 make lint
 ```
@@ -47,7 +54,7 @@ make lint
 make lint-strict
 ```
 
-### Runs the test (pytest tests):
+### Run the tests (pytest):
 ```shell
 make test
 ```
@@ -56,44 +63,35 @@ make test
 
 ### LLMs:
 
-#### Hugging Face:
-<a src="https://huggingface.co/learn/agents-course/en/unit1/what-are-llms">What are LLMs?</a>
+[What are LLMs? — Hugging Face](https://huggingface.co/learn/agents-course/en/unit1/what-are-llms)
 
-### The BPE tokenizer learning:
+### BPE tokenizer:
 
-#### Hugging Face artical:
-<a src="https://huggingface.co/learn/llm-course/en/chapter6/5">Byte-Pair Encoding tokenization</a>
+[Byte-Pair Encoding tokenization — Hugging Face](https://huggingface.co/learn/llm-course/en/chapter6/5)
 
-#### Youtube video:
-<a src="https://youtu.be/zduSFxRajkE">
-Let's build the GPT Tokenizer</a>
+[Let's build the GPT Tokenizer — YouTube](https://youtu.be/zduSFxRajkE)
 
 ### Transformers, attention/self-attention:
 
-#### Hugging Face artical:
-<a src="https://huggingface.co/learn/llm-course/en/chapter1/4">
-How do Transformers work?</a>
+[How do Transformers work? — Hugging Face](https://huggingface.co/learn/llm-course/en/chapter1/4)
 
-#### Attention and self attentino:
-<a src="https://www.geeksforgeeks.org/nlp/attention-vs-self-attention-in-transformers/">Attention vs. Self-Attention in Transformers</a>
+[Attention vs. Self-Attention in Transformers — GeeksforGeeks](https://www.geeksforgeeks.org/nlp/attention-vs-self-attention-in-transformers/)
 
-### UTF-X encoding:
+### UTF-8 encoding:
 
-<a src="https://datatracker.ietf.org/doc/html/rfc3629?__cf_chl_f_tk=VuhFo3TisksGSEJqqG0nPsOTS5n8LtE23hp.XPK73.M-1783020416-1.0.1.1-FkbUpRvJ3PD..omODHD.MNl7BqGFkt5XZjb4_U7J.Ho">UTF-8, a transformation format of ISO 10646</a>
+[UTF-8, a transformation format of ISO 10646 — RFC 3629](https://datatracker.ietf.org/doc/html/rfc3629)
 
-### WebGPT, web scrapping LLM research - Function Calling:
+### WebGPT, web scraping LLM research — Function Calling:
 
-<a src="https://cdn.openai.com/WebGPT.pdf">WebGPT: Browser-assisted question-answering with
-human feedback</a>
+[WebGPT: Browser-assisted question-answering with human feedback](https://cdn.openai.com/WebGPT.pdf)
 
 ### Function Calling:
 
-<a src="https://youtu.be/KUEmEb71vzQ">
-Function Calling is All You Need — Full Workshop, with Ilan Bigio of OpenAI</a>
+[Function Calling is All You Need — Full Workshop, with Ilan Bigio of OpenAI](https://youtu.be/KUEmEb71vzQ)
 
-### AI use case:
+### AI use:
 
-`Claude AI` was very helpfull in term of learning and debugging with me, for my workspace with this model, I set some of skills to help me learn more then understanding the problems.
+`Claude AI` was very helpful for learning and debugging. For my workspace with this model, I set up custom skills to help me learn concepts deeply rather than just receiving solutions. All code was written by me; AI was used for concept explanations, debugging guidance, and reviewing my implementations.
 
 # Algorithm explanation
 
