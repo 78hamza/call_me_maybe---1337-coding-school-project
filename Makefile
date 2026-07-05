@@ -6,6 +6,7 @@ OUTPUT = "src/data/output/function_calling_results.json"
 
 install:
 	uv sync
+	uv pip install accelerate
 
 run:
 	@echo "Program running ..."
