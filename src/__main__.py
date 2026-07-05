@@ -38,7 +38,8 @@ def read_args(required_flags: set[str]) -> list[str]:
     return res
 
 
-def parse_args(args_list: list[str]) -> dict[str, str]:
+def parse_args(args_list: list[str],
+               required_flags: set[str]) -> dict[str, str]:
     """Parse arguments that already wratpped in a list.
 
     Args:
@@ -55,6 +56,14 @@ def parse_args(args_list: list[str]) -> dict[str, str]:
         k = queue.popleft()
         v = queue.popleft()
         res[k] = v
+
+    flags = [f for f in res.keys()]
+
+    for f in flags:
+        if f not in required_args:
+            raise ValueError(
+                f'Invalid flag "{f}"'
+            )
 
     return res
 
@@ -102,7 +111,7 @@ if __name__ == "__main__":
     }
     try:
         args_list: list[str] = read_args(required_args)
-        args: dict[str, str] = parse_args(args_list)
+        args: dict[str, str] = parse_args(args_list, required_args)
         run_pipline(args)
         sys.exit(0)
     except Exception as e:
