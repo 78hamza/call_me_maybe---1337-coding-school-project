@@ -39,7 +39,7 @@ def read_args(required_flags: set[str]) -> list[str]:
 
 
 def parse_args(args_list: list[str],
-               required_flags: set[str]) -> dict[str, str]:
+               allowed_flags: set[str]) -> dict[str, str]:
     """Parse arguments that already wratpped in a list.
 
     Args:
@@ -60,7 +60,7 @@ def parse_args(args_list: list[str],
     flags = [f for f in res.keys()]
 
     for f in flags:
-        if f not in required_args:
+        if f not in allowed_flags:
             raise ValueError(
                 f'Invalid flag "{f}"'
             )
@@ -104,14 +104,14 @@ if __name__ == "__main__":
     console = logging.StreamHandler()
     console.setLevel(logging.ERROR)
     logging.getLogger().addHandler(console)
-    required_args = {
+    allowed_flags = {
         "--functions_definition",
         "--input",
         "--output"
     }
     try:
-        args_list: list[str] = read_args(required_args)
-        args: dict[str, str] = parse_args(args_list, required_args)
+        args_list: list[str] = read_args(allowed_flags)
+        args: dict[str, str] = parse_args(args_list, allowed_flags)
         run_pipline(args)
         sys.exit(0)
     except Exception as e:
