@@ -239,6 +239,7 @@ class FunctionCallGenerator:
 
         text = state.generated_text.replace('Ġ', ' ').replace('Ċ', '\n')
         text = re.sub(r',\s*,', ',', text)
+        text = text.replace('\\', '\\\\')
         return text
 
     def generate(self, user_prompt: str) -> FunctionCall:

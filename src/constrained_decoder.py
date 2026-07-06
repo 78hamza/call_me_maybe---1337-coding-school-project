@@ -384,6 +384,7 @@ class ConstrainedDecoder:
 
         if phase == "IN_STRING_VALUE":
             if state.string_len >= self.max_string_len:
+                print("CAP HIT")
                 return list(self._ids_quote)
             return list(self.vocab.id_to_token)
 
