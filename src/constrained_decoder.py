@@ -245,7 +245,7 @@ class ConstrainedDecoder:
         """
         self.vocab: Vocabulary = vocab
         self.fn_def: FunctionDefinition = fn_def
-        self.max_string_len = 12
+        self.max_string_len = 30
 
         # Structural JSON tokens
         self._ids_open_brace = vocab.get_ids_for_exact_string("{")
