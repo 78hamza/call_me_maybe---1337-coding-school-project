@@ -22,6 +22,9 @@ clean:
 	@find . -type f -name "*.pyc"       -delete 2>/dev/null || true
 	@echo "Clean done."
 
+debug:
+	uv run python -m pdb -m src --functions_definition $(FN_DEF) --input $(INPUT) --output $(OUTPUT)
+
 lint:
 	@echo "lint running ..."
 	@uv run flake8 src/

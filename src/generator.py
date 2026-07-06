@@ -26,7 +26,6 @@ import json
 import re
 import logging
 from typing import Any
-import time
 
 import numpy as np
 from numpy.typing import NDArray
@@ -252,14 +251,10 @@ class FunctionCallGenerator:
         Returns:
             A :class:FunctionCall with typed parameters
         """
-        t0 = time.time()
         fn_def = self.select_function(user_prompt)
-        t1 = time.time()
         logger.info("Prompt %r -> %s", user_prompt, fn_def.name)
         json_str = self.generate_json(user_prompt, fn_def)
-        t2 = time.time()
         parameters = self._parse_parameters(json_str, fn_def)
-        print(f"{user_prompt[:35]:35} | select: {t1-t0:5.1f}s | generate: {t2-t1:5.1f}s")
         return FunctionCall(
             prompt=user_prompt, name=fn_def.name, parameters=parameters
         )

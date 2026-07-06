@@ -1319,3 +1319,104 @@
 2026-07-06 14:08:29,934 - generator.py - INFO - Prompt "Substitute the word 'cat' with 'dog' in 'The cat sat on the mat with another cat'" -> fn_substitute_string_with_regex
 2026-07-06 14:09:36,410 - pipeline.py - INFO - Prompt Substitute the word 'cat' with 'dog' in 'The cat sat on the mat with another cat' generated
 2026-07-06 14:09:36,423 - __main__.py - INFO - The file 'src/data/output/function_calling_results.json' is ready in 'src/data/output/function_calling_results.json'
+2026-07-06 15:35:09,322 - _client.py - INFO - HTTP Request: GET https://huggingface.co/api/agent-harnesses "HTTP/1.1 200 OK"
+2026-07-06 15:35:09,614 - _client.py - INFO - HTTP Request: HEAD https://huggingface.co/Qwen/Qwen3-0.6B/resolve/main/config.json "HTTP/1.1 307 Temporary Redirect"
+2026-07-06 15:35:09,685 - _client.py - INFO - HTTP Request: HEAD https://huggingface.co/api/resolve-cache/models/Qwen/Qwen3-0.6B/c1899de289a04d12100db370d81485cdf75e47ca/config.json "HTTP/1.1 200 OK"
+2026-07-06 15:35:09,868 - _client.py - INFO - HTTP Request: HEAD https://huggingface.co/Qwen/Qwen3-0.6B/resolve/main/tokenizer_config.json "HTTP/1.1 307 Temporary Redirect"
+2026-07-06 15:35:09,936 - _client.py - INFO - HTTP Request: HEAD https://huggingface.co/api/resolve-cache/models/Qwen/Qwen3-0.6B/c1899de289a04d12100db370d81485cdf75e47ca/tokenizer_config.json "HTTP/1.1 200 OK"
+2026-07-06 15:35:10,130 - _client.py - INFO - HTTP Request: GET https://huggingface.co/api/models/Qwen/Qwen3-0.6B/tree/main/additional_chat_templates?recursive=false&expand=false "HTTP/1.1 404 Not Found"
+2026-07-06 15:35:10,433 - _client.py - INFO - HTTP Request: GET https://huggingface.co/api/models/Qwen/Qwen3-0.6B/tree/main?recursive=true&expand=false "HTTP/1.1 200 OK"
+2026-07-06 15:35:11,252 - _client.py - INFO - HTTP Request: GET https://huggingface.co/api/models/Qwen/Qwen3-0.6B "HTTP/1.1 200 OK"
+2026-07-06 15:35:11,464 - _client.py - INFO - HTTP Request: HEAD https://huggingface.co/Qwen/Qwen3-0.6B/resolve/main/config.json "HTTP/1.1 307 Temporary Redirect"
+2026-07-06 15:35:11,465 - _http.py - WARNING - Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+2026-07-06 15:35:11,539 - _client.py - INFO - HTTP Request: HEAD https://huggingface.co/api/resolve-cache/models/Qwen/Qwen3-0.6B/c1899de289a04d12100db370d81485cdf75e47ca/config.json "HTTP/1.1 200 OK"
+2026-07-06 15:35:12,444 - _client.py - INFO - HTTP Request: HEAD https://huggingface.co/Qwen/Qwen3-0.6B/resolve/main/generation_config.json "HTTP/1.1 307 Temporary Redirect"
+2026-07-06 15:35:12,513 - _client.py - INFO - HTTP Request: HEAD https://huggingface.co/api/resolve-cache/models/Qwen/Qwen3-0.6B/c1899de289a04d12100db370d81485cdf75e47ca/generation_config.json "HTTP/1.1 200 OK"
+2026-07-06 15:35:12,700 - _client.py - INFO - HTTP Request: HEAD https://huggingface.co/Qwen/Qwen3-0.6B/resolve/main/custom_generate/generate.py "HTTP/1.1 404 Not Found"
+2026-07-06 15:35:12,992 - _client.py - INFO - HTTP Request: HEAD https://huggingface.co/Qwen/Qwen3-0.6B/resolve/main/vocab.json "HTTP/1.1 307 Temporary Redirect"
+2026-07-06 15:35:13,062 - _client.py - INFO - HTTP Request: HEAD https://huggingface.co/api/resolve-cache/models/Qwen/Qwen3-0.6B/c1899de289a04d12100db370d81485cdf75e47ca/vocab.json "HTTP/1.1 200 OK"
+2026-07-06 15:35:14,761 - generator.py - INFO - Selected 'fn_add_numbers' for prompt 'What is the sum of 2 and 3?'
+2026-07-06 15:35:14,761 - generator.py - INFO - Prompt 'What is the sum of 2 and 3?' -> fn_add_numbers
+2026-07-06 15:35:40,420 - pipeline.py - INFO - Prompt What is the sum of 2 and 3? generated
+2026-07-06 15:35:42,429 - generator.py - INFO - Selected 'fn_add_numbers' for prompt 'What is the sum of 265 and 345?'
+2026-07-06 15:35:42,429 - generator.py - INFO - Prompt 'What is the sum of 265 and 345?' -> fn_add_numbers
+2026-07-06 15:36:13,841 - pipeline.py - INFO - Prompt What is the sum of 265 and 345? generated
+2026-07-06 15:36:16,616 - generator.py - INFO - Selected 'fn_greet' for prompt 'Greet shrek'
+2026-07-06 15:36:16,616 - generator.py - INFO - Prompt 'Greet shrek' -> fn_greet
+2026-07-06 15:36:40,683 - pipeline.py - INFO - Prompt Greet shrek generated
+2026-07-06 15:36:43,414 - generator.py - INFO - Selected 'fn_greet' for prompt 'Greet john'
+2026-07-06 15:36:43,414 - generator.py - INFO - Prompt 'Greet john' -> fn_greet
+2026-07-06 15:37:04,159 - pipeline.py - INFO - Prompt Greet john generated
+2026-07-06 15:37:06,041 - generator.py - INFO - Selected 'fn_reverse_string' for prompt "Reverse the string 'hello'"
+2026-07-06 15:37:06,041 - generator.py - INFO - Prompt "Reverse the string 'hello'" -> fn_reverse_string
+2026-07-06 15:37:26,624 - pipeline.py - INFO - Prompt Reverse the string 'hello' generated
+2026-07-06 15:37:28,484 - generator.py - INFO - Selected 'fn_reverse_string' for prompt "Reverse the string 'world'"
+2026-07-06 15:37:28,485 - generator.py - INFO - Prompt "Reverse the string 'world'" -> fn_reverse_string
+2026-07-06 15:37:50,336 - _client.py - INFO - HTTP Request: HEAD https://huggingface.co/Qwen/Qwen3-0.6B/resolve/main/config.json "HTTP/1.1 307 Temporary Redirect"
+2026-07-06 15:37:50,337 - _http.py - WARNING - Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+2026-07-06 15:37:50,407 - _client.py - INFO - HTTP Request: HEAD https://huggingface.co/api/resolve-cache/models/Qwen/Qwen3-0.6B/c1899de289a04d12100db370d81485cdf75e47ca/config.json "HTTP/1.1 200 OK"
+2026-07-06 15:37:50,592 - _client.py - INFO - HTTP Request: HEAD https://huggingface.co/Qwen/Qwen3-0.6B/resolve/main/tokenizer_config.json "HTTP/1.1 307 Temporary Redirect"
+2026-07-06 15:37:50,666 - _client.py - INFO - HTTP Request: HEAD https://huggingface.co/api/resolve-cache/models/Qwen/Qwen3-0.6B/c1899de289a04d12100db370d81485cdf75e47ca/tokenizer_config.json "HTTP/1.1 200 OK"
+2026-07-06 15:37:50,847 - _client.py - INFO - HTTP Request: GET https://huggingface.co/api/models/Qwen/Qwen3-0.6B/tree/main/additional_chat_templates?recursive=false&expand=false "HTTP/1.1 404 Not Found"
+2026-07-06 15:37:51,098 - _client.py - INFO - HTTP Request: GET https://huggingface.co/api/models/Qwen/Qwen3-0.6B/tree/main?recursive=true&expand=false "HTTP/1.1 200 OK"
+2026-07-06 15:37:51,839 - _client.py - INFO - HTTP Request: GET https://huggingface.co/api/models/Qwen/Qwen3-0.6B "HTTP/1.1 200 OK"
+2026-07-06 15:37:52,122 - _client.py - INFO - HTTP Request: HEAD https://huggingface.co/Qwen/Qwen3-0.6B/resolve/main/config.json "HTTP/1.1 307 Temporary Redirect"
+2026-07-06 15:37:52,194 - _client.py - INFO - HTTP Request: HEAD https://huggingface.co/api/resolve-cache/models/Qwen/Qwen3-0.6B/c1899de289a04d12100db370d81485cdf75e47ca/config.json "HTTP/1.1 200 OK"
+2026-07-06 15:37:53,100 - _client.py - INFO - HTTP Request: HEAD https://huggingface.co/Qwen/Qwen3-0.6B/resolve/main/generation_config.json "HTTP/1.1 307 Temporary Redirect"
+2026-07-06 15:37:53,171 - _client.py - INFO - HTTP Request: HEAD https://huggingface.co/api/resolve-cache/models/Qwen/Qwen3-0.6B/c1899de289a04d12100db370d81485cdf75e47ca/generation_config.json "HTTP/1.1 200 OK"
+2026-07-06 15:37:53,351 - _client.py - INFO - HTTP Request: HEAD https://huggingface.co/Qwen/Qwen3-0.6B/resolve/main/custom_generate/generate.py "HTTP/1.1 404 Not Found"
+2026-07-06 15:37:53,539 - _client.py - INFO - HTTP Request: HEAD https://huggingface.co/Qwen/Qwen3-0.6B/resolve/main/vocab.json "HTTP/1.1 307 Temporary Redirect"
+2026-07-06 15:37:53,679 - _client.py - INFO - HTTP Request: HEAD https://huggingface.co/api/resolve-cache/models/Qwen/Qwen3-0.6B/c1899de289a04d12100db370d81485cdf75e47ca/vocab.json "HTTP/1.1 200 OK"
+2026-07-06 15:37:55,537 - generator.py - INFO - Selected 'fn_add_numbers' for prompt 'What is the sum of 2 and 3?'
+2026-07-06 15:37:55,537 - generator.py - INFO - Prompt 'What is the sum of 2 and 3?' -> fn_add_numbers
+2026-07-06 15:38:21,332 - pipeline.py - INFO - Prompt What is the sum of 2 and 3? generated
+2026-07-06 15:38:23,318 - generator.py - INFO - Selected 'fn_add_numbers' for prompt 'What is the sum of 265 and 345?'
+2026-07-06 15:38:23,318 - generator.py - INFO - Prompt 'What is the sum of 265 and 345?' -> fn_add_numbers
+2026-07-06 15:38:54,218 - pipeline.py - INFO - Prompt What is the sum of 265 and 345? generated
+2026-07-06 15:38:56,982 - generator.py - INFO - Selected 'fn_greet' for prompt 'Greet shrek'
+2026-07-06 15:38:56,982 - generator.py - INFO - Prompt 'Greet shrek' -> fn_greet
+2026-07-06 15:39:20,585 - pipeline.py - INFO - Prompt Greet shrek generated
+2026-07-06 15:39:23,335 - generator.py - INFO - Selected 'fn_greet' for prompt 'Greet john'
+2026-07-06 15:39:23,335 - generator.py - INFO - Prompt 'Greet john' -> fn_greet
+2026-07-06 15:39:44,075 - pipeline.py - INFO - Prompt Greet john generated
+2026-07-06 15:39:45,960 - generator.py - INFO - Selected 'fn_reverse_string' for prompt "Reverse the string 'hello'"
+2026-07-06 15:39:45,960 - generator.py - INFO - Prompt "Reverse the string 'hello'" -> fn_reverse_string
+2026-07-06 15:40:06,770 - pipeline.py - INFO - Prompt Reverse the string 'hello' generated
+2026-07-06 15:40:08,635 - generator.py - INFO - Selected 'fn_reverse_string' for prompt "Reverse the string 'world'"
+2026-07-06 15:40:08,635 - generator.py - INFO - Prompt "Reverse the string 'world'" -> fn_reverse_string
+2026-07-06 15:40:29,119 - pipeline.py - INFO - Prompt Reverse the string 'world' generated
+2026-07-06 15:40:31,163 - generator.py - INFO - Selected 'fn_get_square_root' for prompt 'What is the square root of 16?'
+2026-07-06 15:40:31,163 - generator.py - INFO - Prompt 'What is the square root of 16?' -> fn_get_square_root
+2026-07-06 15:40:53,099 - pipeline.py - INFO - Prompt What is the square root of 16? generated
+2026-07-06 15:40:55,115 - generator.py - INFO - Selected 'fn_get_square_root' for prompt 'Calculate the square root of 144'
+2026-07-06 15:40:55,116 - generator.py - INFO - Prompt 'Calculate the square root of 144' -> fn_get_square_root
+2026-07-06 15:41:17,786 - pipeline.py - INFO - Prompt Calculate the square root of 144 generated
+2026-07-06 15:41:19,877 - generator.py - INFO - Selected 'fn_substitute_string_with_regex' for prompt 'Replace all numbers in "Hello 34 I\'m 233 years old" with NUMBERS'
+2026-07-06 15:41:19,877 - generator.py - INFO - Prompt 'Replace all numbers in "Hello 34 I\'m 233 years old" with NUMBERS' -> fn_substitute_string_with_regex
+2026-07-06 15:42:25,406 - pipeline.py - INFO - Prompt Replace all numbers in "Hello 34 I'm 233 years old" with NUMBERS generated
+2026-07-06 15:42:27,462 - generator.py - INFO - Selected 'fn_substitute_string_with_regex' for prompt "Replace all vowels in 'Programming is fun' with asterisks"
+2026-07-06 15:42:27,462 - generator.py - INFO - Prompt "Replace all vowels in 'Programming is fun' with asterisks" -> fn_substitute_string_with_regex
+2026-07-06 15:43:26,226 - pipeline.py - INFO - Prompt Replace all vowels in 'Programming is fun' with asterisks generated
+2026-07-06 15:43:28,320 - generator.py - INFO - Selected 'fn_substitute_string_with_regex' for prompt "Substitute the word 'cat' with 'dog' in 'The cat sat on the mat with another cat'"
+2026-07-06 15:43:28,320 - generator.py - INFO - Prompt "Substitute the word 'cat' with 'dog' in 'The cat sat on the mat with another cat'" -> fn_substitute_string_with_regex
+2026-07-06 15:44:28,771 - pipeline.py - INFO - Prompt Substitute the word 'cat' with 'dog' in 'The cat sat on the mat with another cat' generated
+2026-07-06 15:44:28,779 - __main__.py - INFO - The file 'src/data/output/function_calling_results.json' is ready in 'src/data/output/function_calling_results.json'
+2026-07-06 20:02:45,009 - _client.py - INFO - HTTP Request: HEAD https://huggingface.co/Qwen/Qwen3-0.6B/resolve/main/config.json "HTTP/1.1 307 Temporary Redirect"
+2026-07-06 20:02:45,010 - _http.py - WARNING - Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+2026-07-06 20:02:45,080 - _client.py - INFO - HTTP Request: HEAD https://huggingface.co/api/resolve-cache/models/Qwen/Qwen3-0.6B/c1899de289a04d12100db370d81485cdf75e47ca/config.json "HTTP/1.1 200 OK"
+2026-07-06 20:02:45,659 - _client.py - INFO - HTTP Request: HEAD https://huggingface.co/Qwen/Qwen3-0.6B/resolve/main/tokenizer_config.json "HTTP/1.1 307 Temporary Redirect"
+2026-07-06 20:02:46,210 - _client.py - INFO - HTTP Request: HEAD https://huggingface.co/api/resolve-cache/models/Qwen/Qwen3-0.6B/c1899de289a04d12100db370d81485cdf75e47ca/tokenizer_config.json "HTTP/1.1 200 OK"
+2026-07-06 20:02:48,066 - _client.py - INFO - HTTP Request: GET https://huggingface.co/api/models/Qwen/Qwen3-0.6B/tree/main/additional_chat_templates?recursive=false&expand=false "HTTP/1.1 404 Not Found"
+2026-07-06 20:02:48,423 - _client.py - INFO - HTTP Request: GET https://huggingface.co/api/models/Qwen/Qwen3-0.6B/tree/main?recursive=true&expand=false "HTTP/1.1 200 OK"
+2026-07-06 20:02:49,188 - _client.py - INFO - HTTP Request: GET https://huggingface.co/api/models/Qwen/Qwen3-0.6B "HTTP/1.1 200 OK"
+2026-07-06 20:02:49,359 - _client.py - INFO - HTTP Request: HEAD https://huggingface.co/Qwen/Qwen3-0.6B/resolve/main/config.json "HTTP/1.1 307 Temporary Redirect"
+2026-07-06 20:02:49,411 - _client.py - INFO - HTTP Request: HEAD https://huggingface.co/api/resolve-cache/models/Qwen/Qwen3-0.6B/c1899de289a04d12100db370d81485cdf75e47ca/config.json "HTTP/1.1 200 OK"
+2026-07-06 20:02:50,419 - _client.py - INFO - HTTP Request: HEAD https://huggingface.co/Qwen/Qwen3-0.6B/resolve/main/generation_config.json "HTTP/1.1 307 Temporary Redirect"
+2026-07-06 20:02:50,472 - _client.py - INFO - HTTP Request: HEAD https://huggingface.co/api/resolve-cache/models/Qwen/Qwen3-0.6B/c1899de289a04d12100db370d81485cdf75e47ca/generation_config.json "HTTP/1.1 200 OK"
+2026-07-06 20:02:50,639 - _client.py - INFO - HTTP Request: HEAD https://huggingface.co/Qwen/Qwen3-0.6B/resolve/main/custom_generate/generate.py "HTTP/1.1 404 Not Found"
+2026-07-06 20:02:50,822 - _client.py - INFO - HTTP Request: HEAD https://huggingface.co/Qwen/Qwen3-0.6B/resolve/main/vocab.json "HTTP/1.1 307 Temporary Redirect"
+2026-07-06 20:02:50,883 - _client.py - INFO - HTTP Request: HEAD https://huggingface.co/api/resolve-cache/models/Qwen/Qwen3-0.6B/c1899de289a04d12100db370d81485cdf75e47ca/vocab.json "HTTP/1.1 200 OK"
+2026-07-06 20:02:53,114 - generator.py - INFO - Selected 'fn_add_numbers' for prompt 'What is the sum of 2 and 3?'
+2026-07-06 20:02:53,114 - generator.py - INFO - Prompt 'What is the sum of 2 and 3?' -> fn_add_numbers
+2026-07-06 20:03:05,461 - pipeline.py - ERROR - Failed on prompt 'What is the sum of 2 and 3?' : 
+2026-07-06 20:03:05,469 - __main__.py - INFO - The file 'src/data/output/function_calling_results.json' is ready in 'src/data/output/function_calling_results.json'

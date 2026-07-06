@@ -76,12 +76,16 @@ def run_pipline(args_mapped: dict[str, str]) -> None:
     """
     llm = Small_LLM_Model()
 
+    def_fn_def_path = 'src/data/input/functions_definition.json'
     fn_def_path: str = args_mapped.get('--functions_definition',
-                    'src/data/input/functions_definition.json')
-    input_file: str = args_mapped.get('--input',
-                    'src/data/input/function_calling_tests.json')
-    output: str = args_mapped.get('--output',
-                    'src/data/output/function_calling_results.json')
+                                       def_fn_def_path)
+
+    def_input_path = 'src/data/input/function_calling_tests.json'
+    input_file: str = args_mapped.get('--input', def_input_path)
+
+    def_output_path = 'src/data/output/function_calling_results.json'
+    output: str = args_mapped.get('--output', def_output_path)
+
     vocab_path: str = get_vocab_path(llm)
     res: list[FunctionCall] = function_calling_generation(
         llm,
