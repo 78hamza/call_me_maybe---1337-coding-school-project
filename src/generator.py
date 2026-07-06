@@ -26,6 +26,7 @@ import json
 import re
 import logging
 from typing import Any
+import time
 
 import numpy as np
 from numpy.typing import NDArray
@@ -53,7 +54,7 @@ def build_selection_prompt(
     Returns:
         A formed strig ready for tokenisation
     """
-    fn_list: str = "\n".join(f"- {fn.name}: {fn.description}"
+    fn_list: str = "\n".join(f"- {fn.name}: {fn.description[:40]}"
                              for fn in functions)
     return (
         "You are a function selector ."
@@ -81,12 +82,13 @@ def build_extraction_prompt(
     params_desc = ", ".join(f"{p.name} ({p.type})"
                             for p in fn_def.parameters)
     return (
-        "Extract the function call arguments from the user request."
-        f"Function: {fn_def.name}"
-        f"Parameters: {params_desc}"
-        f"Description: {fn_def.description}\n\n"
-        f"User request: {user_prompt}\n\n"
-        "Output JSON:"
+        """Extract the argument values from the request.
+        Copy them exactly, do not compute.\n"""
+        'Example: Request: "Replace \'a\' with \'b\' in \'banana\'" -> '
+        '{"source_string": "banana", "regex": "a", "replacement": "b"}\n'
+        f"Function: {fn_def.name}({params_desc})\n"
+        f'Request: "{user_prompt}"\n'
+        "JSON: "
     )
 
 
@@ -96,12 +98,13 @@ class FunctionCallGenerator:
             llm: Small_LLM_Model,
             vocab: Vocabulary,
             functions: list[FunctionDefinition],
-            max_new_tokens: int = 256
+            max_new_tokens: int = 100
     ) -> None:
         self.llm: Small_LLM_Model = llm
         self.vocab: Vocabulary = vocab
         self.functions = functions
         self.max_new_tokens: int = max_new_tokens
+        self.vocab_size: int | None = None
 
     def _encode(self, text: str) -> list[int]:
         """Encode *text* to a plain list of token ids.
@@ -148,11 +151,6 @@ class FunctionCallGenerator:
 
         prompt_text = build_selection_prompt(user_prompt, self.functions)
 
-        # JUST TO GET THE VOCAB_SIZE (wasted forward pass)
-        input_ids = self._encode(prompt_text)
-        logits = self._next_token_logits(input_ids)
-        vocab_size = len(logits)
-
         accumulated: str = ""
         for _ in range(self.max_new_tokens):
             candidates = [fn for fn in self.functions
@@ -164,6 +162,13 @@ class FunctionCallGenerator:
 
             acc_ids = self._encode(accumulated) if accumulated else []
 
+            input_ids = self._encode(prompt_text + accumulated)
+            logits = self._next_token_logits(input_ids)
+
+            if self.vocab_size is None:
+                self.vocab_size = len(logits)
+            vocab_size = self.vocab_size
+
             valid_ids = []
             for fn in candidates:
                 name_ids = self._encode(fn.name)
@@ -173,8 +178,6 @@ class FunctionCallGenerator:
             valid_ids = [tid for tid in set(valid_ids)
                          if tid < vocab_size]
 
-            input_ids = self._encode(prompt_text + accumulated)
-            logits = self._next_token_logits(input_ids)
             masked = np.full(vocab_size, -np.inf, dtype=np.float32)
             masked[valid_ids] = logits[valid_ids]
             chosen_id = int(np.argmax(masked))
@@ -248,10 +251,14 @@ class FunctionCallGenerator:
         Returns:
             A :class:FunctionCall with typed parameters
         """
+        t0 = time.time()
         fn_def = self.select_function(user_prompt)
+        t1 = time.time()
         logger.info("Prompt %r -> %s", user_prompt, fn_def.name)
         json_str = self.generate_json(user_prompt, fn_def)
+        t2 = time.time()
         parameters = self._parse_parameters(json_str, fn_def)
+        print(f"{user_prompt[:35]:35} | select: {t1-t0:5.1f}s | generate: {t2-t1:5.1f}s")
         return FunctionCall(
             prompt=user_prompt, name=fn_def.name, parameters=parameters
         )
